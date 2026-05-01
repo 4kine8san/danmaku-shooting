@@ -1,0 +1,25 @@
+{
+  "name": "danmaku-shooting",
+  "version": "1.0.0",
+  "description": "弾幕シューティングゲーム - DoDonPachi style",
+  "main": "electron-main.js",
+  "scripts": {
+    "build": "webpack --config webpack.config.js",
+    "start": "npm run build && node launch.js",
+    "dev": "concurrently \"webpack --watch\" \"wait-on dist/renderer/bundle.js dist/renderer/index.html && node launch.js\"",
+    "build:renderer": "webpack --config webpack.config.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "concurrently": "^8.2.0",
+    "electron": "^27.3.11",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.3.0",
+    "wait-on": "^7.2.0",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.0"
+  },
+  "dependencies": {
+    "phaser": "^3.60.0"
+  }
+}
