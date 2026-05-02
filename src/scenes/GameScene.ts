@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS, DEPTH } from '../constants';
+import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../constants';
 import { Player } from '../objects/Player';
+import { getKeyConfig } from '../config/KeyConfig';
 import { Enemy, createEnemyConfig } from '../objects/Enemy';
 import { Boss } from '../objects/Boss';
 import { EnemyBullet } from '../objects/Bullet';
@@ -48,7 +49,7 @@ export class GameScene extends Phaser.Scene {
       runChildUpdate: true,
     });
 
-    this.player = new Player(this);
+    this.player = new Player(this, getKeyConfig());
     this.boss = new Boss(this, this.enemyBullets, this.player.sprite);
 
     this.setupCollisions();
@@ -70,7 +71,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(
       this.player.sprite,
       this.enemyBullets,
-      (playerSprite, bulletObj) => {
+      (_playerSprite, bulletObj) => {
         const bullet = bulletObj as EnemyBullet;
         if (bullet.active && !this.player.isInvincible && !this.player.isBombing) {
           bullet.setActive(false).setVisible(false);
@@ -126,7 +127,6 @@ export class GameScene extends Phaser.Scene {
     this.checkBossSpawn();
 
     this.updateBossCollisions();
-    this.updateLaserCollisions();
     this.clearBombedBullets();
 
     this.boss.update(delta);
@@ -204,47 +204,6 @@ export class GameScene extends Phaser.Scene {
         }
       }
     }
-  }
-
-  private updateLaserCollisions(): void {
-    const lasers = this.player.lasers.getChildren() as Phaser.Physics.Arcade.Sprite[];
-    if (lasers.length === 0 || !lasers[0].active) return;
-
-    const laserX = this.player.sprite.x;
-    const laserLeft = laserX - 8;
-    const laserRight = laserX + 8;
-
-    for (const enemy of this.enemies) {
-      if (!enemy.isAlive) continue;
-      const ex = enemy.sprite.x;
-      const ey = enemy.sprite.y;
-      const halfW = enemy.sprite.displayWidth / 2;
-      if (ex + halfW > laserLeft && ex - halfW < laserRight && ey < this.player.sprite.y) {
-        const killed = enemy.hit(2);
-        if (killed) {
-          this.player.addKill(enemy.score);
-          this.showKillEffect(enemy.sprite.x, enemy.sprite.y, enemy.score);
-        }
-      }
-    }
-
-    if (this.boss.isAlive && this.boss.isActive) {
-      const bx = this.boss.sprite.x;
-      const by = this.boss.sprite.y;
-      const bHalfW = this.boss.sprite.displayWidth / 2;
-      if (bx + bHalfW > laserLeft && bx - bHalfW < laserRight && by < this.player.sprite.y) {
-        const killed = this.boss.hit(2);
-        if (killed) {
-          this.player.addKill(this.boss.score);
-          this.time.delayedCall(2500, () => this.scene.start('GameOverScene', {
-            score: this.player.score, cleared: true,
-          }));
-        }
-      }
-    }
-
-    // Deactivate laser objects each frame (recreated next frame if still firing)
-    lasers.forEach(l => { l.setActive(false).setVisible(false); });
   }
 
   private clearBombedBullets(): void {

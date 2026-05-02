@@ -6,6 +6,10 @@ export class BootScene extends Phaser.Scene {
     super({ key: 'BootScene' });
   }
 
+  preload(): void {
+    this.load.image('player', 'assets/player.png');
+  }
+
   create(): void {
     this.generateTextures();
     this.scene.start('TitleScene');
@@ -18,7 +22,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   private generateTextures(): void {
-    this.makePlayerTexture();
     this.makePlayerShotTexture();
     this.makePlayerLaserTexture();
     this.makeEnemySmallTexture();
@@ -32,19 +35,6 @@ export class BootScene extends Phaser.Scene {
     this.makeStarTexture();
   }
 
-  private makePlayerTexture(): void {
-    const gr = this.g();
-    gr.fillStyle(COLORS.PLAYER, 1);
-    gr.fillTriangle(20, 0, 0, 40, 40, 40);
-    gr.fillStyle(0x0088cc, 1);
-    gr.fillRect(0, 28, 40, 6);
-    gr.fillStyle(0x88ffff, 1);
-    gr.fillTriangle(20, 6, 14, 24, 26, 24);
-    gr.fillStyle(0xff8800, 1);
-    gr.fillRect(15, 38, 10, 5);
-    gr.generateTexture('player', 40, 44);
-    gr.destroy();
-  }
 
   private makePlayerShotTexture(): void {
     const gr = this.g();

@@ -1,0 +1,18 @@
+{
+  "_help": {
+    "description": "ボタンコンフィグ。Phaserのキー名を使用してください。",
+    "keyNames": "UP DOWN LEFT RIGHT SHIFT CTRL ALT SPACE A-Z F1-F12 ZERO-NINE など",
+    "example": "shotA を Z に変更する場合: \"shotA\": \"Z\""
+  },
+  "keys": {
+    "moveUp":     "UP",
+    "moveDown":   "DOWN",
+    "moveLeft":   "LEFT",
+    "moveRight":  "RIGHT",
+    "slow":       "SHIFT",
+    "shotA":      "A",
+    "bomb":       "B",
+    "rapidFire":  "C",
+    "spreadShot": "D"
+  }
+}

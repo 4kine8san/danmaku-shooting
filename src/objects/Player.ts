@@ -2,10 +2,15 @@ import Phaser from 'phaser';
 import {
   GAME_WIDTH, GAME_HEIGHT,
   PLAYER_SPEED, PLAYER_FOCUS_SPEED,
-  PLAYER_SHOT_INTERVAL, PLAYER_LASER_DAMAGE, PLAYER_SHOT_DAMAGE,
+  PLAYER_SHOT_DAMAGE,
   PLAYER_MAX_LIVES, PLAYER_MAX_BOMBS, PLAYER_INVINCIBLE_DURATION,
-  COLORS, DEPTH,
+  DEPTH,
 } from '../constants';
+import { KeyConfig, resolveKeyCode } from '../config/KeyConfig';
+
+// 各ショットの発射間隔 (ms)
+const INTERVAL_C = 45;    // rapidFire（shotA の自動連射）
+const INTERVAL_D = 2000;  // 円形ショット（チャージ時間）
 
 export class Player {
   readonly sprite: Phaser.Physics.Arcade.Sprite;
@@ -18,12 +23,12 @@ export class Player {
     right: Phaser.Input.Keyboard.Key;
   };
   private shiftKey: Phaser.Input.Keyboard.Key;
-  private shotKey: Phaser.Input.Keyboard.Key;
-  private bombKey: Phaser.Input.Keyboard.Key;
-  private spaceKey: Phaser.Input.Keyboard.Key;
+  private aKey: Phaser.Input.Keyboard.Key;
+  private bKey: Phaser.Input.Keyboard.Key;
+  private cKey: Phaser.Input.Keyboard.Key;
+  private dKey: Phaser.Input.Keyboard.Key;
 
   shots: Phaser.Physics.Arcade.Group;
-  lasers: Phaser.Physics.Arcade.Group;
 
   lives: number = PLAYER_MAX_LIVES;
   bombs: number = PLAYER_MAX_BOMBS;
@@ -33,47 +38,56 @@ export class Player {
   chainTimer: number = 0;
   private readonly CHAIN_TIMEOUT = 3000;
 
-  private shotTimer: number = 0;
-  private invincibleTimer: number = 0;
-  isInvincible: boolean = false;
-  isAlive: boolean = true;
-  isBombing: boolean = false;
-  private bombTimer: number = 0;
-  private readonly BOMB_DURATION = 2200;
+  private timerC = 0;
+  private timerD = 0;
+  private invincibleTimer = 0;
+  isInvincible = false;
+  isAlive = true;
+  isBombing = false;
+  private bombTimer = 0;
+  private readonly BOMB_DURATION = 3000;
 
-  private hitboxGraphic: Phaser.GameObjects.Arc | null = null;
-  private laserGraphics: Phaser.GameObjects.Graphics | null = null;
-  private isShooting: boolean = false;
+  private hitboxGraphic: Phaser.GameObjects.Rectangle | null = null;
+  private chargeGraphic: Phaser.GameObjects.Arc | null = null;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, keyConfig: KeyConfig) {
     this.scene = scene;
     this.sprite = scene.physics.add.sprite(GAME_WIDTH / 2, GAME_HEIGHT - 80, 'player');
+    this.sprite.setDisplaySize(64, 64);
     this.sprite.setDepth(DEPTH.PLAYER);
     this.sprite.setCollideWorldBounds(true);
 
     this.shots = scene.physics.add.group();
-    this.lasers = scene.physics.add.group();
 
     const kb = scene.input.keyboard!;
     this.cursors = kb.createCursorKeys();
     this.wasd = {
-      up: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
-      down: kb.addKey(Phaser.Input.Keyboard.KeyCodes.S),
-      left: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-      right: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+      up:    kb.addKey(resolveKeyCode(keyConfig.moveUp)),
+      down:  kb.addKey(resolveKeyCode(keyConfig.moveDown)),
+      left:  kb.addKey(resolveKeyCode(keyConfig.moveLeft)),
+      right: kb.addKey(resolveKeyCode(keyConfig.moveRight)),
     };
-    this.shiftKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
-    this.shotKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.Z);
-    this.bombKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.X);
-    this.spaceKey = kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.shiftKey = kb.addKey(resolveKeyCode(keyConfig.slow));
+    this.aKey     = kb.addKey(resolveKeyCode(keyConfig.shotA));
+    this.bKey     = kb.addKey(resolveKeyCode(keyConfig.bomb));
+    this.cKey     = kb.addKey(resolveKeyCode(keyConfig.rapidFire));
+    this.dKey     = kb.addKey(resolveKeyCode(keyConfig.spreadShot));
 
-    this.hitboxGraphic = scene.add.circle(
-      this.sprite.x, this.sprite.y, 3, 0xffffff, 0.8
+    // ヒットボックス表示（中心1ドット）
+    this.hitboxGraphic = scene.add.rectangle(
+      this.sprite.x, this.sprite.y, 1, 1, 0xffffff, 1
     );
     this.hitboxGraphic.setDepth(DEPTH.PLAYER + 1);
+    this.hitboxGraphic.setVisible(false);
 
-    this.laserGraphics = scene.add.graphics();
-    this.laserGraphics.setDepth(DEPTH.PLAYER_SHOT);
+    // 円形ショットチャージインジケーター
+    this.chargeGraphic = scene.add.circle(this.sprite.x, this.sprite.y, 36);
+    this.chargeGraphic.setStrokeStyle(2, 0x44aaff, 1);
+    this.chargeGraphic.setDepth(DEPTH.PLAYER - 1);
+
+    // 当たり判定を中心1ドットに設定
+    const body = this.sprite.body as Phaser.Physics.Arcade.Body;
+    body.setSize(1, 1, true);
   }
 
   update(time: number, delta: number): void {
@@ -89,7 +103,18 @@ export class Player {
       this.hitboxGraphic.setPosition(this.sprite.x, this.sprite.y);
     }
 
-    // Blink when invincible
+    if (this.chargeGraphic) {
+      this.chargeGraphic.setPosition(this.sprite.x, this.sprite.y);
+      if (this.timerD <= 0) {
+        // チャージ完了: 点滅
+        this.chargeGraphic.setStrokeStyle(2, 0x44ffff, 0.5 + Math.sin(time * 0.008) * 0.5);
+      } else {
+        // チャージ中: 進捗に応じてフェードイン
+        const progress = 1 - this.timerD / INTERVAL_D;
+        this.chargeGraphic.setStrokeStyle(2, 0x4488ff, progress * 0.5);
+      }
+    }
+
     if (this.isInvincible) {
       this.sprite.setAlpha(Math.sin(time * 0.02) > 0 ? 1 : 0.3);
     } else {
@@ -115,79 +140,71 @@ export class Player {
   }
 
   private handleShooting(delta: number): void {
-    this.shotTimer -= delta;
-    this.isShooting = this.shotKey.isDown || this.spaceKey.isDown;
+    this.timerC -= delta;
+    this.timerD -= delta;
 
-    this.laserGraphics?.clear();
-
-    if (!this.isShooting) return;
-
-    if (this.shiftKey.isDown) {
-      // Laser mode when focused
-      this.fireLaser();
-    } else {
-      // Normal shot
-      if (this.shotTimer <= 0) {
-        this.fireShot();
-        this.shotTimer = PLAYER_SHOT_INTERVAL;
+    // C: rapidFire — shotA を自動連射（最優先）
+    if (this.cKey.isDown) {
+      if (this.timerC <= 0) {
+        this.fireNormal();
+        this.timerC = INTERVAL_C;
       }
+      return;
+    }
+
+    // D: 円形ショット（チャージ完了時のみ発射）
+    if (Phaser.Input.Keyboard.JustDown(this.dKey)) {
+      if (this.timerD <= 0) {
+        this.fireCircle();
+        this.timerD = INTERVAL_D;
+      }
+    }
+
+    // A: 単発ショット（キーを押した瞬間のみ発射）
+    if (Phaser.Input.Keyboard.JustDown(this.aKey)) {
+      this.fireNormal();
     }
   }
 
-  private fireShot(): void {
-    const offsets = [-10, 0, 10];
-    offsets.forEach(offset => {
-      const shot = this.shots.create(
-        this.sprite.x + offset, this.sprite.y - 20, 'player_shot'
-      ) as Phaser.Physics.Arcade.Sprite;
-      shot.setDepth(DEPTH.PLAYER_SHOT);
-      shot.setVelocityY(-600);
-      shot.setData('damage', PLAYER_SHOT_DAMAGE);
-      this.scene.time.delayedCall(1200, () => {
-        if (shot.active) shot.destroy();
-      });
-    });
+  private spawnShot(ox: number, vx: number, vy: number, damage: number): void {
+    const shot = this.shots.create(
+      this.sprite.x + ox, this.sprite.y - 24, 'player_shot'
+    ) as Phaser.Physics.Arcade.Sprite;
+    shot.setDepth(DEPTH.PLAYER_SHOT);
+    shot.setVelocity(vx, vy);
+    shot.setData('damage', damage);
+    this.scene.time.delayedCall(1400, () => { if (shot.active) shot.destroy(); });
   }
 
-  private fireLaser(): void {
-    if (!this.laserGraphics) return;
-    const g = this.laserGraphics;
-    g.clear();
+  // Aボタン: 前方1発
+  private fireNormal(): void {
+    this.spawnShot(0, 0, -680, PLAYER_SHOT_DAMAGE);
+  }
 
-    // Draw laser beam visually
-    g.lineStyle(6, COLORS.PLAYER_LASER, 0.9);
-    g.lineBetween(this.sprite.x - 8, this.sprite.y - 20, this.sprite.x - 8, 0);
-    g.lineBetween(this.sprite.x + 8, this.sprite.y - 20, this.sprite.x + 8, 0);
-
-    g.lineStyle(3, 0xffcc00, 0.6);
-    g.lineBetween(this.sprite.x - 8, this.sprite.y - 20, this.sprite.x - 8, 0);
-    g.lineBetween(this.sprite.x + 8, this.sprite.y - 20, this.sprite.x + 8, 0);
-
-    // Create a "hit zone" object for collision detection
-    const existingLaser = this.lasers.getFirstDead(false) as Phaser.Physics.Arcade.Sprite | null;
-    if (!existingLaser) {
-      const lsr = this.scene.physics.add.sprite(this.sprite.x, GAME_HEIGHT / 2, 'player_laser') as Phaser.Physics.Arcade.Sprite;
-      lsr.setDisplaySize(16, GAME_HEIGHT);
-      lsr.setAlpha(0);
-      lsr.setData('damage', PLAYER_LASER_DAMAGE);
-      this.lasers.add(lsr);
-    } else {
-      existingLaser.setActive(true).setVisible(false);
-      existingLaser.setPosition(this.sprite.x, GAME_HEIGHT / 2);
-      existingLaser.setDisplaySize(16, GAME_HEIGHT);
+  // Dボタン: 全方位円形ショット（16方向）
+  private fireCircle(): void {
+    const count = 16;
+    const spd = 480;
+    for (let i = 0; i < count; i++) {
+      const rad = (i / count) * Math.PI * 2;
+      const shot = this.shots.create(
+        this.sprite.x, this.sprite.y, 'player_shot'
+      ) as Phaser.Physics.Arcade.Sprite;
+      shot.setDepth(DEPTH.PLAYER_SHOT);
+      shot.setVelocity(Math.sin(rad) * spd, -Math.cos(rad) * spd);
+      shot.setData('damage', Math.floor(PLAYER_SHOT_DAMAGE * 0.7));
+      this.scene.time.delayedCall(1600, () => { if (shot.active) shot.destroy(); });
     }
   }
 
   private handleBomb(delta: number): void {
     if (this.isBombing) {
       this.bombTimer -= delta;
-      if (this.bombTimer <= 0) {
-        this.isBombing = false;
-      }
+      if (this.bombTimer <= 0) this.isBombing = false;
       return;
     }
 
-    if (Phaser.Input.Keyboard.JustDown(this.bombKey) && this.bombs > 0) {
+    if (Phaser.Input.Keyboard.JustDown(this.bKey) && this.bombs > 0) {
       this.bombs--;
       this.activateBomb();
     }
@@ -199,7 +216,6 @@ export class Player {
     this.isInvincible = true;
     this.invincibleTimer = this.BOMB_DURATION + 500;
 
-    // Visual bomb effect
     const circle = this.scene.add.circle(this.sprite.x, this.sprite.y, 10, 0xffffff, 0.8);
     circle.setDepth(DEPTH.PLAYER_BOMB);
 
@@ -226,7 +242,6 @@ export class Player {
     if (this.lives <= 0) {
       this.isAlive = false;
       this.sprite.setVisible(false);
-      this.laserGraphics?.clear();
       this.hitboxGraphic?.setVisible(false);
       return;
     }
@@ -242,9 +257,7 @@ export class Player {
   private updateInvincibility(delta: number): void {
     if (!this.isInvincible) return;
     this.invincibleTimer -= delta;
-    if (this.invincibleTimer <= 0) {
-      this.isInvincible = false;
-    }
+    if (this.invincibleTimer <= 0) this.isInvincible = false;
   }
 
   private updateChain(delta: number): void {
@@ -261,18 +274,13 @@ export class Player {
     this.chain++;
     if (this.chain > this.maxChain) this.maxChain = this.chain;
     this.chainTimer = this.CHAIN_TIMEOUT;
-
     const multiplier = 1 + Math.floor(this.chain / 10) * 0.5;
     this.score += Math.floor(baseScore * multiplier);
   }
 
-  getLaserLeft(): number { return this.sprite.x - 8; }
-  getLaserRight(): number { return this.sprite.x + 8; }
-
   destroy(): void {
-    this.laserGraphics?.destroy();
     this.hitboxGraphic?.destroy();
+    this.chargeGraphic?.destroy();
     this.shots.destroy(true);
-    this.lasers.destroy(true);
   }
 }
