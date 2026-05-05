@@ -7,12 +7,57 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image('player', 'assets/player.png');
+    this.load.image('player_raw', 'assets/player.png');
   }
 
   create(): void {
+    this.removeWhiteBackground();
     this.generateTextures();
     this.scene.start('TitleScene');
+  }
+
+  private removeWhiteBackground(): void {
+    const texture = this.textures.get('player_raw');
+    const source = texture.getSourceImage() as HTMLImageElement;
+
+    const canvas = document.createElement('canvas');
+    const w = source.width, h = source.height;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(source, 0, 0);
+
+    const imageData = ctx.getImageData(0, 0, w, h);
+    const data = imageData.data;
+    const visited = new Uint8Array(w * h);
+
+    const isNearWhite = (i: number) =>
+      data[i] > 220 && data[i + 1] > 220 && data[i + 2] > 220;
+
+    // BFS flood fill from all 4 edges to find connected background white
+    const queue: number[] = [];
+    const enqueue = (x: number, y: number) => {
+      const pi = y * w + x;
+      if (!visited[pi] && isNearWhite(pi * 4)) {
+        visited[pi] = 1;
+        queue.push(x, y);
+      }
+    };
+    for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
+    for (let y = 1; y < h - 1; y++) { enqueue(0, y); enqueue(w - 1, y); }
+
+    while (queue.length > 0) {
+      const y = queue.pop()!;
+      const x = queue.pop()!;
+      data[(y * w + x) * 4 + 3] = 0;
+      for (const [nx, ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]) {
+        if (nx >= 0 && nx < w && ny >= 0 && ny < h) enqueue(nx, ny);
+      }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+    this.textures.addCanvas('player', canvas);
+    this.textures.remove('player_raw');
   }
 
   private g(): Phaser.GameObjects.Graphics {

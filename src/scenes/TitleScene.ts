@@ -78,8 +78,8 @@ export class TitleScene extends Phaser.Scene {
 
   private setupInput(): void {
     const keys = this.input.keyboard!;
-    keys.once('keydown-Z', () => this.scene.start('GameScene'));
-    keys.once('keydown-SPACE', () => this.scene.start('GameScene'));
+    keys.once('keydown-Z', () => this.scene.start('GameScene', { stage: 1 }));
+    keys.once('keydown-SPACE', () => this.scene.start('GameScene', { stage: 1 }));
   }
 
   update(time: number, delta: number): void {

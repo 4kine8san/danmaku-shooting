@@ -10,7 +10,7 @@ export class StarField {
   private stars: Star[] = [];
   private scene: Phaser.Scene;
 
-  constructor(scene: Phaser.Scene, count = 80) {
+  constructor(scene: Phaser.Scene, count = 80, tint = 0xffffff) {
     this.scene = scene;
     for (let i = 0; i < count; i++) {
       const sprite = scene.add.image(
@@ -21,6 +21,7 @@ export class StarField {
       const speed = Phaser.Math.FloatBetween(0.5, 3);
       sprite.setAlpha(Phaser.Math.FloatBetween(0.2, 1));
       sprite.setScale(speed > 2 ? 1.5 : 1);
+      sprite.setTint(tint);
       sprite.setDepth(DEPTH.STARS);
       this.stars.push({ sprite, speed });
     }

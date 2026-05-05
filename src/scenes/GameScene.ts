@@ -6,7 +6,16 @@ import { Enemy, createEnemyConfig } from '../objects/Enemy';
 import { Boss } from '../objects/Boss';
 import { EnemyBullet } from '../objects/Bullet';
 import { StarField } from '../objects/StarField';
-import { WAVES, BOSS_SPAWN_TIME } from '../data/waves';
+import { STAGE_WAVES, BOSS_SPAWN_TIME } from '../data/waves';
+import { STAGES, StageConfig } from '../data/stages';
+import { StageBackground } from '../objects/StageBackground';
+
+interface GameSceneData {
+  stage?: number;
+  score?: number;
+  lives?: number;
+  bombs?: number;
+}
 
 export class GameScene extends Phaser.Scene {
   private player!: Player;
@@ -14,12 +23,18 @@ export class GameScene extends Phaser.Scene {
   private boss!: Boss;
   private enemyBullets!: Phaser.Physics.Arcade.Group;
   private starField!: StarField;
+  private stageConfig!: StageConfig;
 
-  private elapsedTime: number = 0;
-  private waveIndex: number = 0;
-  private bossSpawned: boolean = false;
+  private elapsedTime = 0;
+  private waveIndex = 0;
+  private bossSpawned = false;
+  private stageClearTriggered = false;
 
-  // UI elements
+  private initStage = 1;
+  private initScore = 0;
+  private initLives = -1;
+  private initBombs = -1;
+
   private scoreText!: Phaser.GameObjects.Text;
   private chainText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
@@ -30,44 +45,43 @@ export class GameScene extends Phaser.Scene {
     super({ key: 'GameScene' });
   }
 
+  init(data: GameSceneData): void {
+    this.initStage = data.stage  ?? 1;
+    this.initScore = data.score  ?? 0;
+    this.initLives = data.lives  ?? -1;
+    this.initBombs = data.bombs  ?? -1;
+  }
+
   create(): void {
+    this.stageConfig = STAGES[this.initStage - 1];
     this.elapsedTime = 0;
     this.waveIndex = 0;
     this.bossSpawned = false;
+    this.stageClearTriggered = false;
     this.enemies = [];
 
-    // Background
-    const bg = this.add.graphics();
-    bg.fillGradientStyle(0x000011, 0x000011, 0x110022, 0x110022, 1);
-    bg.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-    bg.setDepth(DEPTH.BACKGROUND);
+    StageBackground.draw(this, this.initStage);
 
-    this.starField = new StarField(this);
+    this.starField = new StarField(this, 80, this.stageConfig.particleTint);
+
     this.enemyBullets = this.physics.add.group({
       classType: EnemyBullet,
-      maxSize: 400,
+      maxSize: 500,
       runChildUpdate: true,
     });
 
     this.player = new Player(this, getKeyConfig());
-    this.boss = new Boss(this, this.enemyBullets, this.player.sprite);
+    if (this.initLives >= 0) this.player.lives = this.initLives;
+    if (this.initBombs >= 0) this.player.bombs = this.initBombs;
+    if (this.initScore >  0) this.player.score = this.initScore;
+
+    this.boss = new Boss(this, this.enemyBullets, this.player.sprite, this.stageConfig);
 
     this.setupCollisions();
     this.createUI();
   }
 
   private setupCollisions(): void {
-    // Player shots hit enemies
-    this.physics.add.overlap(
-      this.player.shots,
-      this.getEnemySprites(),
-      (shot, _enemySprite) => {
-        const s = shot as Phaser.Physics.Arcade.Sprite;
-        s.destroy();
-      }
-    );
-
-    // Player touched by enemy bullet
     this.physics.add.overlap(
       this.player.sprite,
       this.enemyBullets,
@@ -77,82 +91,71 @@ export class GameScene extends Phaser.Scene {
           bullet.setActive(false).setVisible(false);
           this.player.takeDamage();
           if (!this.player.isAlive) {
-            this.time.delayedCall(1200, () => this.scene.start('GameOverScene', { score: this.player.score }));
+            this.time.delayedCall(1200, () =>
+              this.scene.start('GameOverScene', { score: this.player.score })
+            );
           }
         }
       }
     );
   }
 
-  private getEnemySprites(): Phaser.Physics.Arcade.Sprite[] {
-    return this.enemies
-      .filter(e => e.isAlive)
-      .map(e => e.sprite);
-  }
-
   private createUI(): void {
-    const uiDepth = DEPTH.UI;
-
-    // Left panel
+    const d = DEPTH.UI;
     this.scoreText = this.add.text(8, 8, 'SCORE: 0', {
       fontSize: '14px', color: '#ffffff', fontFamily: 'monospace',
-    }).setDepth(uiDepth);
+    }).setDepth(d);
 
     this.chainText = this.add.text(8, 26, '', {
       fontSize: '13px', color: '#ffff00', fontFamily: 'monospace',
-    }).setDepth(uiDepth);
+    }).setDepth(d);
 
-    // Right panel
     this.livesText = this.add.text(GAME_WIDTH - 8, 8, '♥♥♥', {
       fontSize: '14px', color: '#ff4444', fontFamily: 'monospace',
-    }).setOrigin(1, 0).setDepth(uiDepth);
+    }).setOrigin(1, 0).setDepth(d);
 
     this.bombsText = this.add.text(GAME_WIDTH - 8, 26, '✦✦✦', {
       fontSize: '14px', color: '#44aaff', fontFamily: 'monospace',
-    }).setOrigin(1, 0).setDepth(uiDepth);
+    }).setOrigin(1, 0).setDepth(d);
 
-    this.stageText = this.add.text(GAME_WIDTH / 2, 8, 'STAGE 1', {
-      fontSize: '13px', color: '#aaaaaa', fontFamily: 'monospace',
-    }).setOrigin(0.5, 0).setDepth(uiDepth);
+    this.stageText = this.add.text(GAME_WIDTH / 2, 8,
+      `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`, {
+      fontSize: '12px', color: '#aaaaaa', fontFamily: 'monospace',
+    }).setOrigin(0.5, 0).setDepth(d);
   }
 
   update(time: number, delta: number): void {
     this.elapsedTime += delta;
-
     this.starField.update();
     this.player.update(time, delta);
-
     this.spawnWaves();
-    this.updateEnemies(delta);
+    this.updateEnemies();
     this.checkBossSpawn();
-
     this.updateBossCollisions();
     this.clearBombedBullets();
-
     this.boss.update(delta);
     this.updateUI();
   }
 
   private spawnWaves(): void {
+    const waves = STAGE_WAVES[this.initStage - 1];
     while (
-      this.waveIndex < WAVES.length &&
-      this.elapsedTime >= WAVES[this.waveIndex].time
+      this.waveIndex < waves.length &&
+      this.elapsedTime >= waves[this.waveIndex].time
     ) {
-      const w = WAVES[this.waveIndex];
+      const w = waves[this.waveIndex];
       const config = createEnemyConfig(w.type, w.x, -50, w.movePattern, w.bulletPattern);
-      const enemy = new Enemy(this, config, this.enemyBullets, this.player.sprite);
-      this.enemies.push(enemy);
+      this.enemies.push(new Enemy(this, config, this.enemyBullets, this.player.sprite));
       this.waveIndex++;
     }
   }
 
-  private updateEnemies(delta: number): void {
+  private updateEnemies(): void {
     for (const enemy of this.enemies) {
       if (!enemy.isAlive) continue;
-      enemy.update(delta);
+      enemy.update(0);
     }
 
-    // Check player shots vs enemies
     const activeShots = this.player.shots.getChildren() as Phaser.Physics.Arcade.Sprite[];
     for (const enemy of this.enemies) {
       if (!enemy.isAlive) continue;
@@ -171,7 +174,6 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // Remove dead enemies
     this.enemies = this.enemies.filter(e => e.isAlive);
   }
 
@@ -179,14 +181,14 @@ export class GameScene extends Phaser.Scene {
     if (this.bossSpawned) return;
     if (this.elapsedTime >= BOSS_SPAWN_TIME && this.enemies.length === 0) {
       this.bossSpawned = true;
-      this.stageText.setText('BOSS');
+      this.stageText.setText(`STAGE ${this.initStage}  BOSS`);
       this.stageText.setColor('#ff4444');
       this.boss.spawn();
     }
   }
 
   private updateBossCollisions(): void {
-    if (!this.boss.isAlive || !this.boss.isActive) return;
+    if (!this.boss.isAlive || !this.boss.isActive || this.stageClearTriggered) return;
 
     const activeShots = this.player.shots.getChildren() as Phaser.Physics.Arcade.Sprite[];
     for (const shot of activeShots) {
@@ -197,22 +199,28 @@ export class GameScene extends Phaser.Scene {
         const killed = this.boss.hit(shot.getData('damage') ?? 10);
         shot.destroy();
         if (killed) {
+          this.stageClearTriggered = true;
           this.player.addKill(this.boss.score);
-          this.time.delayedCall(2500, () => this.scene.start('GameOverScene', {
-            score: this.player.score, cleared: true,
-          }));
+          this.time.delayedCall(2500, () => this.triggerStageClear());
         }
       }
     }
   }
 
+  private triggerStageClear(): void {
+    this.scene.start('StageClearScene', {
+      stage:    this.initStage,
+      score:    this.player.score,
+      lives:    this.player.lives,
+      bombs:    this.player.bombs,
+      maxChain: this.player.maxChain,
+    });
+  }
+
   private clearBombedBullets(): void {
     if (!this.player.isBombing) return;
-    const bullets = this.enemyBullets.getChildren() as EnemyBullet[];
-    bullets.forEach(b => {
-      if (b.active) {
-        b.setActive(false).setVisible(false);
-      }
+    (this.enemyBullets.getChildren() as EnemyBullet[]).forEach(b => {
+      if (b.active) b.setActive(false).setVisible(false);
     });
   }
 

@@ -3,7 +3,7 @@ import { GAME_WIDTH, GAME_HEIGHT } from '../constants';
 
 interface GameOverData {
   score: number;
-  cleared?: boolean;
+  allCleared?: boolean;
 }
 
 export class GameOverScene extends Phaser.Scene {
@@ -16,14 +16,14 @@ export class GameOverScene extends Phaser.Scene {
 
   init(data: GameOverData): void {
     const score = data.score ?? 0;
-    const cleared = data.cleared ?? false;
+    const allCleared = data.allCleared ?? false;
 
     const bg = this.add.graphics();
     bg.fillStyle(0x000000, 0.85);
     bg.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    const titleColor = cleared ? '#ffff00' : '#ff4444';
-    const titleText = cleared ? 'STAGE CLEAR!' : 'GAME OVER';
+    const titleColor = allCleared ? '#ffff00' : '#ff4444';
+    const titleText = allCleared ? '全面クリア！GAME CLEAR!' : 'GAME OVER';
 
     this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 100, titleText, {
       fontSize: '36px',
@@ -54,8 +54,8 @@ export class GameOverScene extends Phaser.Scene {
 
   create(): void {
     const kb = this.input.keyboard!;
-    kb.once('keydown-Z', () => this.scene.start('GameScene'));
-    kb.once('keydown-SPACE', () => this.scene.start('GameScene'));
+    kb.once('keydown-Z', () => this.scene.start('GameScene', { stage: 1 }));
+    kb.once('keydown-SPACE', () => this.scene.start('GameScene', { stage: 1 }));
     kb.once('keydown-ESC', () => this.scene.start('TitleScene'));
   }
 
