@@ -77,7 +77,30 @@ export class BootScene extends Phaser.Scene {
     this.makeBulletFastTexture();
     this.makeExplosionTexture();
     this.makeBombTexture();
+    this.makeBombShotTexture();
     this.makeStarTexture();
+  }
+
+  private makeBombShotTexture(): void {
+    const gr = this.g();
+    // 外側のグロー
+    gr.fillStyle(0x4488ff, 0.15);
+    gr.fillCircle(32, 32, 32);
+    gr.fillStyle(0x66aaff, 0.25);
+    gr.fillCircle(32, 32, 26);
+    // 中間層
+    gr.fillStyle(0x88ccff, 0.5);
+    gr.fillCircle(32, 32, 20);
+    gr.fillStyle(0xaaeeff, 0.7);
+    gr.fillCircle(32, 32, 15);
+    // 内側の光
+    gr.fillStyle(0xffffff, 0.85);
+    gr.fillCircle(32, 32, 10);
+    // コア
+    gr.fillStyle(0xffffff, 1);
+    gr.fillCircle(32, 32, 5);
+    gr.generateTexture('bomb_shot', 64, 64);
+    gr.destroy();
   }
 
 

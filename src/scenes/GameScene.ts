@@ -164,8 +164,14 @@ export class GameScene extends Phaser.Scene {
         if (Phaser.Geom.Intersects.RectangleToRectangle(
           shot.getBounds(), enemy.sprite.getBounds()
         )) {
+          const piercing = shot.getData('piercing') === true;
+          if (piercing) {
+            const hitSet = shot.getData('hitSet') as Set<object>;
+            if (hitSet.has(enemy)) continue;
+            hitSet.add(enemy);
+          }
           const killed = enemy.hit(shot.getData('damage') ?? 10);
-          shot.destroy();
+          if (!piercing) shot.destroy();
           if (killed) {
             this.player.addKill(enemy.score);
             this.showKillEffect(enemy.sprite.x, enemy.sprite.y, enemy.score);
@@ -196,8 +202,14 @@ export class GameScene extends Phaser.Scene {
       if (Phaser.Geom.Intersects.RectangleToRectangle(
         shot.getBounds(), this.boss.sprite.getBounds()
       )) {
+        const piercing = shot.getData('piercing') === true;
+        if (piercing) {
+          const hitSet = shot.getData('hitSet') as Set<object>;
+          if (hitSet.has(this.boss)) continue;
+          hitSet.add(this.boss);
+        }
         const killed = this.boss.hit(shot.getData('damage') ?? 10);
-        shot.destroy();
+        if (!piercing) shot.destroy();
         if (killed) {
           this.stageClearTriggered = true;
           this.player.addKill(this.boss.score);

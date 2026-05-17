@@ -230,6 +230,35 @@ export class Player {
     });
 
     this.scene.cameras.main.flash(300, 255, 255, 255);
+    this.fireBombShot();
+  }
+
+  // ボム発動時に正面へ大球体ショットを発射
+  private fireBombShot(): void {
+    const shot = this.shots.create(
+      this.sprite.x, this.sprite.y - 40, 'bomb_shot'
+    ) as Phaser.Physics.Arcade.Sprite;
+    shot.setDepth(DEPTH.PLAYER_BOMB);
+    shot.setDisplaySize(120, 120);
+    const body = shot.body as Phaser.Physics.Arcade.Body;
+    body.setSize(100, 100, true);
+    shot.setVelocity(0, -380);
+    shot.setData('damage', 800);
+    shot.setData('piercing', true);
+    shot.setData('hitSet', new Set<object>());
+
+    // 脈動するスケール演出
+    this.scene.tweens.add({
+      targets: shot,
+      scaleX: shot.scaleX * 1.15,
+      scaleY: shot.scaleY * 1.15,
+      duration: 200,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    this.scene.time.delayedCall(2500, () => { if (shot.active) shot.destroy(); });
   }
 
   takeDamage(): void {
