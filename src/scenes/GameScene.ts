@@ -29,6 +29,7 @@ export class GameScene extends Phaser.Scene {
   private waveIndex = 0;
   private bossSpawned = false;
   private stageClearTriggered = false;
+  private gameOverTriggered = false;
 
   private initStage = 1;
   private initScore = 0;
@@ -58,6 +59,7 @@ export class GameScene extends Phaser.Scene {
     this.waveIndex = 0;
     this.bossSpawned = false;
     this.stageClearTriggered = false;
+    this.gameOverTriggered = false;
     this.enemies = [];
 
     StageBackground.draw(this, this.initStage);
@@ -90,7 +92,8 @@ export class GameScene extends Phaser.Scene {
         if (bullet.active && !this.player.isInvincible && !this.player.isBombing) {
           bullet.setActive(false).setVisible(false);
           this.player.takeDamage();
-          if (!this.player.isAlive) {
+          if (!this.player.isAlive && !this.gameOverTriggered) {
+            this.gameOverTriggered = true;
             this.time.delayedCall(1200, () =>
               this.scene.start('GameOverScene', { score: this.player.score })
             );
@@ -129,7 +132,7 @@ export class GameScene extends Phaser.Scene {
     this.starField.update();
     this.player.update(time, delta);
     this.spawnWaves();
-    this.updateEnemies();
+    this.updateEnemies(delta);
     this.checkBossSpawn();
     this.updateBossCollisions();
     this.clearBombedBullets();
@@ -150,10 +153,10 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private updateEnemies(): void {
+  private updateEnemies(delta: number): void {
     for (const enemy of this.enemies) {
       if (!enemy.isAlive) continue;
-      enemy.update(0);
+      enemy.update(delta);
     }
 
     const activeShots = this.player.shots.getChildren() as Phaser.Physics.Arcade.Sprite[];
