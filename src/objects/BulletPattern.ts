@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { EnemyBullet, BulletType } from './Bullet';
-import { ENEMY_BULLET_SPEED_NORMAL, ENEMY_BULLET_SPEED_FAST } from '../constants';
+import { ENEMY_BULLET_SPEED_NORMAL } from '../constants';
 
 export type PatternName =
   | 'radial'

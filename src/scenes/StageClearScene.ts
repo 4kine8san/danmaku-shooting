@@ -26,7 +26,7 @@ export class StageClearScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { stage, score, lives, bombs, maxChain } = this.clearData;
+    const { stage, score, lives, maxChain } = this.clearData;
     const stageConfig = STAGES[stage - 1];
     const isAllClear = stage >= 5;
 

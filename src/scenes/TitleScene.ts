@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../constants';
+import { GAME_WIDTH, GAME_HEIGHT } from '../constants';
 
 export class TitleScene extends Phaser.Scene {
   private stars: Phaser.GameObjects.Group | null = null;

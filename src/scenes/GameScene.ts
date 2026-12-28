@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../constants';
+import { GAME_WIDTH, DEPTH } from '../constants';
 import { Player } from '../objects/Player';
 import { getKeyConfig } from '../config/KeyConfig';
 import { Enemy, createEnemyConfig } from '../objects/Enemy';
