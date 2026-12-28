@@ -1,11 +1,26 @@
 'use strict';
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
+const fs = require('fs');
 const path = require('path');
 
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('disable-gpu');
 
 let mainWindow = null;
+
+function readConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf-8'));
+  } catch (e) {
+    console.warn('config.json の読み込みに失敗しました。デフォルト設定を使用します。', e);
+    return null;
+  }
+}
+
+// preload はサンドボックス内で動き fs を使えないため、読み込みはメインプロセスで行う
+ipcMain.on('read-config', (event) => {
+  event.returnValue = readConfig();
+});
 
 function createWindow() {
   mainWindow = new BrowserWindow({
