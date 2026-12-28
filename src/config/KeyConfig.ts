@@ -1,24 +1,24 @@
 export interface KeyConfig {
-  moveUp:     string;
-  moveDown:   string;
-  moveLeft:   string;
-  moveRight:  string;
-  slow:       string;
-  shotA:      string;
-  bomb:       string;
-  rapidFire:  string;
+  moveUp: string;
+  moveDown: string;
+  moveLeft: string;
+  moveRight: string;
+  slow: string;
+  shotA: string;
+  bomb: string;
+  rapidFire: string;
   spreadShot: string;
 }
 
 const DEFAULT: KeyConfig = {
-  moveUp:     'UP',
-  moveDown:   'DOWN',
-  moveLeft:   'LEFT',
-  moveRight:  'RIGHT',
-  slow:       'SHIFT',
-  shotA:      'A',
-  bomb:       'B',
-  rapidFire:  'C',
+  moveUp: 'UP',
+  moveDown: 'DOWN',
+  moveLeft: 'LEFT',
+  moveRight: 'RIGHT',
+  slow: 'SHIFT',
+  shotA: 'A',
+  bomb: 'B',
+  rapidFire: 'C',
   spreadShot: 'D',
 };
 
@@ -28,9 +28,12 @@ export function getKeyConfig(): KeyConfig {
   if (cached) return cached;
 
   try {
-    const api = (window as Window & typeof globalThis & {
-      electronAPI?: { readConfig: () => { keys?: Partial<KeyConfig> } | null };
-    }).electronAPI;
+    const api = (
+      window as Window &
+        typeof globalThis & {
+          electronAPI?: { readConfig: () => { keys?: Partial<KeyConfig> } | null };
+        }
+    ).electronAPI;
 
     const raw = api?.readConfig();
     if (raw?.keys) {

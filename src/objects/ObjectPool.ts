@@ -15,7 +15,7 @@ export class ObjectPool<T extends Phaser.GameObjects.GameObject> {
   }
 
   get(): T {
-    const inactive = this.pool.find(obj => !obj.active);
+    const inactive = this.pool.find((obj) => !obj.active);
     if (inactive) {
       (inactive as unknown as { setActive: (v: boolean) => void }).setActive(true);
       (inactive as unknown as { setVisible: (v: boolean) => void }).setVisible(true);
@@ -32,10 +32,10 @@ export class ObjectPool<T extends Phaser.GameObjects.GameObject> {
   }
 
   getActive(): T[] {
-    return this.pool.filter(obj => obj.active);
+    return this.pool.filter((obj) => obj.active);
   }
 
   releaseAll(): void {
-    this.pool.forEach(obj => this.release(obj));
+    this.pool.forEach((obj) => this.release(obj));
   }
 }

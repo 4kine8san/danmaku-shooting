@@ -25,31 +25,39 @@ export class GameOverScene extends Phaser.Scene {
     const titleColor = allCleared ? '#ffff00' : '#ff4444';
     const titleText = allCleared ? '全面クリア！GAME CLEAR!' : 'GAME OVER';
 
-    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 100, titleText, {
-      fontSize: '36px',
-      color: titleColor,
-      fontFamily: 'monospace',
-      stroke: '#000000',
-      strokeThickness: 4,
-    }).setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 100, titleText, {
+        fontSize: '36px',
+        color: titleColor,
+        fontFamily: 'monospace',
+        stroke: '#000000',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
 
-    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 30, `SCORE: ${score.toString().padStart(8, '0')}`, {
-      fontSize: '22px',
-      color: '#ffffff',
-      fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 30, `SCORE: ${score.toString().padStart(8, '0')}`, {
+        fontSize: '22px',
+        color: '#ffffff',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
 
-    this.blinkText = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 60, 'PRESS Z TO RETRY', {
-      fontSize: '18px',
-      color: '#aaaaaa',
-      fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.blinkText = this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 60, 'PRESS Z TO RETRY', {
+        fontSize: '18px',
+        color: '#aaaaaa',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
 
-    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 90, 'PRESS ESC FOR TITLE', {
-      fontSize: '14px',
-      color: '#666666',
-      fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 90, 'PRESS ESC FOR TITLE', {
+        fontSize: '14px',
+        color: '#666666',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
   }
 
   create(): void {

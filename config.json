@@ -5,14 +5,14 @@
     "example": "shotA を Z に変更する場合: \"shotA\": \"Z\""
   },
   "keys": {
-    "moveUp":     "UP",
-    "moveDown":   "DOWN",
-    "moveLeft":   "LEFT",
-    "moveRight":  "RIGHT",
-    "slow":       "SHIFT",
-    "shotA":      "A",
-    "bomb":       "B",
-    "rapidFire":  "C",
+    "moveUp": "UP",
+    "moveDown": "DOWN",
+    "moveLeft": "LEFT",
+    "moveRight": "RIGHT",
+    "slow": "SHIFT",
+    "shotA": "A",
+    "bomb": "B",
+    "rapidFire": "C",
     "spreadShot": "D"
   }
 }

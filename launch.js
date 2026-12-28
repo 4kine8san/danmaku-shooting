@@ -15,4 +15,7 @@ const child = spawn(electronBin, [__dirname], {
 });
 
 child.on('close', (code) => process.exit(code ?? 0));
-child.on('error', (err) => { console.error(err); process.exit(1); });
+child.on('error', (err) => {
+  console.error(err);
+  process.exit(1);
+});
