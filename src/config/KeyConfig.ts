@@ -49,12 +49,15 @@ export function getKeyConfig(): KeyConfig {
   return cached;
 }
 
-/** Phaser の KeyCode 番号を文字列名から取得する */
-export function resolveKeyCode(name: string): number {
-  const kc = Phaser.Input.Keyboard.KeyCodes as Record<string, number>;
-  const code = kc[name.toUpperCase()];
-  if (code === undefined) {
-    console.warn(`未知のキー名 "${name}"。デフォルトにフォールバックします。`);
-  }
-  return code;
+/** 操作に割り当てられたキーの KeyCode 番号を返す。未知のキー名なら既定のキーを使う */
+export function resolveKeyCode(config: KeyConfig, action: keyof KeyConfig): number {
+  const keyCodes = Phaser.Input.Keyboard.KeyCodes as Record<string, number | undefined>;
+  // config.json は手で編集されるため、文字列以外が入っている場合もある
+  const code = keyCodes[String(config[action]).toUpperCase()];
+  if (code !== undefined) return code;
+
+  console.warn(
+    `${action} のキー名 "${config[action]}" は未知です。${DEFAULT[action]} を使います。`,
+  );
+  return keyCodes[DEFAULT[action]]!;
 }
