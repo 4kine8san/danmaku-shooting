@@ -145,4 +145,5 @@ npm run lint          # ESLint
 npm run format        # Prettier で整形
 npm run format:check  # 整形済みかの確認のみ
 npm run typecheck     # 型チェック
+npm test              # テスト(画面を出さずにゲームを動かして確認)
 ```
