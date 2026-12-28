@@ -1,0 +1,7 @@
+dist/
+node_modules/
+package-lock.json
+*.md
+
+# 桁を揃えた表として管理しているデータ
+src/data/waves.ts
