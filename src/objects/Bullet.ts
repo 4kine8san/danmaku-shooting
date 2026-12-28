@@ -16,8 +16,10 @@ export class EnemyBullet extends Phaser.Physics.Arcade.Sprite {
   }
 
   fire(
-    x: number, y: number,
-    vx: number, vy: number,
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
     type: BulletType = 'normal',
     angle: number = 0,
   ): void {
@@ -38,13 +40,12 @@ export class EnemyBullet extends Phaser.Physics.Arcade.Sprite {
   preUpdate(time: number, delta: number): void {
     super.preUpdate(time, delta);
     const margin = 40;
-    const scene = this.scene as Phaser.Scene & { sys: { game: { config: { width: number; height: number } } } };
+    const scene = this.scene as Phaser.Scene & {
+      sys: { game: { config: { width: number; height: number } } };
+    };
     const W = scene.sys.game.config.width as number;
     const H = scene.sys.game.config.height as number;
-    if (
-      this.x < -margin || this.x > W + margin ||
-      this.y < -margin || this.y > H + margin
-    ) {
+    if (this.x < -margin || this.x > W + margin || this.y < -margin || this.y > H + margin) {
       this.setActive(false).setVisible(false);
     }
   }

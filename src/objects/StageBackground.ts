@@ -5,12 +5,23 @@ export class StageBackground {
   static draw(scene: Phaser.Scene, stage: number): void {
     const g = scene.add.graphics().setDepth(DEPTH.BACKGROUND);
     switch (stage) {
-      case 1: this.shrinePath(g); break;
-      case 2: this.deepForest(g); break;
-      case 3: this.riverside(g); break;
-      case 4: this.village(g); break;
-      case 5: this.castle(g); break;
-      default: this.shrinePath(g);
+      case 1:
+        this.shrinePath(g);
+        break;
+      case 2:
+        this.deepForest(g);
+        break;
+      case 3:
+        this.riverside(g);
+        break;
+      case 4:
+        this.village(g);
+        break;
+      case 5:
+        this.castle(g);
+        break;
+      default:
+        this.shrinePath(g);
     }
   }
 
@@ -158,7 +169,13 @@ export class StageBackground {
 
     // 蛍の光（淡いグロー）
     g.fillStyle(0x44ff44, 0.05);
-    for (const [gx, gy] of [[190, 160], [310, 240], [160, 390], [330, 480], [240, 310]]) {
+    for (const [gx, gy] of [
+      [190, 160],
+      [310, 240],
+      [160, 390],
+      [330, 480],
+      [240, 310],
+    ]) {
       g.fillCircle(gx, gy, 18);
     }
   }
@@ -308,7 +325,12 @@ export class StageBackground {
     }
 
     // 提灯
-    const lanternXY: [number, number][] = [[95, 195], [200, 170], [310, 178], [400, 200]];
+    const lanternXY: [number, number][] = [
+      [95, 195],
+      [200, 170],
+      [310, 178],
+      [400, 200],
+    ];
     for (const [lx, ly] of lanternXY) {
       g.lineStyle(1, 0x3d2010, 0.8);
       g.lineBetween(lx, ly - 35, lx, ly - 5);

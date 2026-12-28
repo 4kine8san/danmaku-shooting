@@ -1,16 +1,20 @@
 import Phaser from 'phaser';
 import {
-  GAME_WIDTH, GAME_HEIGHT,
-  PLAYER_SPEED, PLAYER_FOCUS_SPEED,
+  GAME_WIDTH,
+  GAME_HEIGHT,
+  PLAYER_SPEED,
+  PLAYER_FOCUS_SPEED,
   PLAYER_SHOT_DAMAGE,
-  PLAYER_MAX_LIVES, PLAYER_MAX_BOMBS, PLAYER_INVINCIBLE_DURATION,
+  PLAYER_MAX_LIVES,
+  PLAYER_MAX_BOMBS,
+  PLAYER_INVINCIBLE_DURATION,
   DEPTH,
 } from '../constants';
 import { KeyConfig, resolveKeyCode } from '../config/KeyConfig';
 
 // 各ショットの発射間隔 (ms)
-const INTERVAL_C = 45;    // rapidFire（shotA の自動連射）
-const INTERVAL_D = 2000;  // 円形ショット（チャージ時間）
+const INTERVAL_C = 45; // rapidFire（shotA の自動連射）
+const INTERVAL_D = 2000; // 円形ショット（チャージ時間）
 
 export class Player {
   readonly sprite: Phaser.Physics.Arcade.Sprite;
@@ -62,21 +66,19 @@ export class Player {
     const kb = scene.input.keyboard!;
     this.cursors = kb.createCursorKeys();
     this.wasd = {
-      up:    kb.addKey(resolveKeyCode(keyConfig.moveUp)),
-      down:  kb.addKey(resolveKeyCode(keyConfig.moveDown)),
-      left:  kb.addKey(resolveKeyCode(keyConfig.moveLeft)),
+      up: kb.addKey(resolveKeyCode(keyConfig.moveUp)),
+      down: kb.addKey(resolveKeyCode(keyConfig.moveDown)),
+      left: kb.addKey(resolveKeyCode(keyConfig.moveLeft)),
       right: kb.addKey(resolveKeyCode(keyConfig.moveRight)),
     };
     this.shiftKey = kb.addKey(resolveKeyCode(keyConfig.slow));
-    this.aKey     = kb.addKey(resolveKeyCode(keyConfig.shotA));
-    this.bKey     = kb.addKey(resolveKeyCode(keyConfig.bomb));
-    this.cKey     = kb.addKey(resolveKeyCode(keyConfig.rapidFire));
-    this.dKey     = kb.addKey(resolveKeyCode(keyConfig.spreadShot));
+    this.aKey = kb.addKey(resolveKeyCode(keyConfig.shotA));
+    this.bKey = kb.addKey(resolveKeyCode(keyConfig.bomb));
+    this.cKey = kb.addKey(resolveKeyCode(keyConfig.rapidFire));
+    this.dKey = kb.addKey(resolveKeyCode(keyConfig.spreadShot));
 
     // ヒットボックス表示（中心1ドット）
-    this.hitboxGraphic = scene.add.rectangle(
-      this.sprite.x, this.sprite.y, 1, 1, 0xffffff, 1
-    );
+    this.hitboxGraphic = scene.add.rectangle(this.sprite.x, this.sprite.y, 1, 1, 0xffffff, 1);
     this.hitboxGraphic.setDepth(DEPTH.PLAYER + 1);
     this.hitboxGraphic.setVisible(false);
 
@@ -168,12 +170,16 @@ export class Player {
 
   private spawnShot(ox: number, vx: number, vy: number, damage: number): void {
     const shot = this.shots.create(
-      this.sprite.x + ox, this.sprite.y - 24, 'player_shot'
+      this.sprite.x + ox,
+      this.sprite.y - 24,
+      'player_shot',
     ) as Phaser.Physics.Arcade.Sprite;
     shot.setDepth(DEPTH.PLAYER_SHOT);
     shot.setVelocity(vx, vy);
     shot.setData('damage', damage);
-    this.scene.time.delayedCall(1400, () => { if (shot.active) shot.destroy(); });
+    this.scene.time.delayedCall(1400, () => {
+      if (shot.active) shot.destroy();
+    });
   }
 
   // Aボタン: 前方1発
@@ -188,12 +194,16 @@ export class Player {
     for (let i = 0; i < count; i++) {
       const rad = (i / count) * Math.PI * 2;
       const shot = this.shots.create(
-        this.sprite.x, this.sprite.y, 'player_shot'
+        this.sprite.x,
+        this.sprite.y,
+        'player_shot',
       ) as Phaser.Physics.Arcade.Sprite;
       shot.setDepth(DEPTH.PLAYER_SHOT);
       shot.setVelocity(Math.sin(rad) * spd, -Math.cos(rad) * spd);
       shot.setData('damage', Math.floor(PLAYER_SHOT_DAMAGE * 0.7));
-      this.scene.time.delayedCall(1600, () => { if (shot.active) shot.destroy(); });
+      this.scene.time.delayedCall(1600, () => {
+        if (shot.active) shot.destroy();
+      });
     }
   }
 
@@ -236,7 +246,9 @@ export class Player {
   // ボム発動時に正面へ大球体ショットを発射
   private fireBombShot(): void {
     const shot = this.shots.create(
-      this.sprite.x, this.sprite.y - 40, 'bomb_shot'
+      this.sprite.x,
+      this.sprite.y - 40,
+      'bomb_shot',
     ) as Phaser.Physics.Arcade.Sprite;
     shot.setDepth(DEPTH.PLAYER_BOMB);
     shot.setDisplaySize(120, 120);
@@ -258,7 +270,9 @@ export class Player {
       ease: 'Sine.easeInOut',
     });
 
-    this.scene.time.delayedCall(2500, () => { if (shot.active) shot.destroy(); });
+    this.scene.time.delayedCall(2500, () => {
+      if (shot.active) shot.destroy();
+    });
   }
 
   takeDamage(): void {

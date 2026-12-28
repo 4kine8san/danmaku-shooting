@@ -41,7 +41,7 @@ export class Enemy {
     scene: Phaser.Scene,
     config: EnemyConfig,
     bulletPool: Phaser.Physics.Arcade.Group,
-    playerRef: { x: number; y: number }
+    playerRef: { x: number; y: number },
   ) {
     this.scene = scene;
     this.bulletPool = bulletPool;
@@ -57,8 +57,12 @@ export class Enemy {
     this.startX = config.x;
     this.shootTimer = Phaser.Math.Between(200, this.shootInterval);
 
-    const textureKey = config.type === 'small' ? 'enemy_small'
-      : config.type === 'medium' ? 'enemy_medium' : 'enemy_large';
+    const textureKey =
+      config.type === 'small'
+        ? 'enemy_small'
+        : config.type === 'medium'
+          ? 'enemy_medium'
+          : 'enemy_large';
     this.sprite = scene.physics.add.sprite(config.x, config.y, textureKey);
     this.sprite.setDepth(DEPTH.ENEMY);
   }
@@ -116,9 +120,11 @@ export class Enemy {
         this.scene,
         this.bulletPool,
         this.bulletPattern,
-        this.sprite.x, this.sprite.y,
-        this.playerRef.x, this.playerRef.y,
-        { offset: this.spiralAngle }
+        this.sprite.x,
+        this.sprite.y,
+        this.playerRef.x,
+        this.playerRef.y,
+        { offset: this.spiralAngle },
       );
     }
   }
@@ -176,14 +182,16 @@ export interface WaveEnemy {
 }
 
 export function createEnemyConfig(
-  type: EnemyType, x: number, y: number,
+  type: EnemyType,
+  x: number,
+  y: number,
   movePattern: EnemyConfig['movePattern'],
-  bulletPattern: PatternName
+  bulletPattern: PatternName,
 ): EnemyConfig {
   const configs: Record<EnemyType, Partial<EnemyConfig>> = {
-    small:  { hp: 30,  score: 100,  shootInterval: 2000, speed: 120 },
-    medium: { hp: 120, score: 500,  shootInterval: 1500, speed: 80  },
-    large:  { hp: 350, score: 2000, shootInterval: 1200, speed: 50  },
+    small: { hp: 30, score: 100, shootInterval: 2000, speed: 120 },
+    medium: { hp: 120, score: 500, shootInterval: 1500, speed: 80 },
+    large: { hp: 350, score: 2000, shootInterval: 1200, speed: 50 },
   };
   return { type, x, y, movePattern, bulletPattern, ...configs[type] } as EnemyConfig;
 }

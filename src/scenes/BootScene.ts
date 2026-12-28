@@ -21,7 +21,8 @@ export class BootScene extends Phaser.Scene {
     const source = texture.getSourceImage() as HTMLImageElement;
 
     const canvas = document.createElement('canvas');
-    const w = source.width, h = source.height;
+    const w = source.width,
+      h = source.height;
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d')!;
@@ -31,8 +32,7 @@ export class BootScene extends Phaser.Scene {
     const data = imageData.data;
     const visited = new Uint8Array(w * h);
 
-    const isNearWhite = (i: number) =>
-      data[i] > 220 && data[i + 1] > 220 && data[i + 2] > 220;
+    const isNearWhite = (i: number) => data[i] > 220 && data[i + 1] > 220 && data[i + 2] > 220;
 
     // BFS flood fill from all 4 edges to find connected background white
     const queue: number[] = [];
@@ -43,14 +43,25 @@ export class BootScene extends Phaser.Scene {
         queue.push(x, y);
       }
     };
-    for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
-    for (let y = 1; y < h - 1; y++) { enqueue(0, y); enqueue(w - 1, y); }
+    for (let x = 0; x < w; x++) {
+      enqueue(x, 0);
+      enqueue(x, h - 1);
+    }
+    for (let y = 1; y < h - 1; y++) {
+      enqueue(0, y);
+      enqueue(w - 1, y);
+    }
 
     while (queue.length > 0) {
       const y = queue.pop()!;
       const x = queue.pop()!;
       data[(y * w + x) * 4 + 3] = 0;
-      for (const [nx, ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]) {
+      for (const [nx, ny] of [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ]) {
         if (nx >= 0 && nx < w && ny >= 0 && ny < h) enqueue(nx, ny);
       }
     }
@@ -102,7 +113,6 @@ export class BootScene extends Phaser.Scene {
     gr.generateTexture('bomb_shot', 64, 64);
     gr.destroy();
   }
-
 
   private makePlayerShotTexture(): void {
     const gr = this.g();

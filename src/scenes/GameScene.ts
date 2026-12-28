@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../constants';
+import { GAME_WIDTH, DEPTH } from '../constants';
 import { Player } from '../objects/Player';
 import { getKeyConfig } from '../config/KeyConfig';
 import { Enemy, createEnemyConfig } from '../objects/Enemy';
@@ -47,10 +47,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   init(data: GameSceneData): void {
-    this.initStage = data.stage  ?? 1;
-    this.initScore = data.score  ?? 0;
-    this.initLives = data.lives  ?? -1;
-    this.initBombs = data.bombs  ?? -1;
+    this.initStage = data.stage ?? 1;
+    this.initScore = data.score ?? 0;
+    this.initLives = data.lives ?? -1;
+    this.initBombs = data.bombs ?? -1;
   }
 
   create(): void {
@@ -75,7 +75,7 @@ export class GameScene extends Phaser.Scene {
     this.player = new Player(this, getKeyConfig());
     if (this.initLives >= 0) this.player.lives = this.initLives;
     if (this.initBombs >= 0) this.player.bombs = this.initBombs;
-    if (this.initScore >  0) this.player.score = this.initScore;
+    if (this.initScore > 0) this.player.score = this.initScore;
 
     this.boss = new Boss(this, this.enemyBullets, this.player.sprite, this.stageConfig);
 
@@ -84,47 +84,65 @@ export class GameScene extends Phaser.Scene {
   }
 
   private setupCollisions(): void {
-    this.physics.add.overlap(
-      this.player.sprite,
-      this.enemyBullets,
-      (_playerSprite, bulletObj) => {
-        const bullet = bulletObj as EnemyBullet;
-        if (bullet.active && !this.player.isInvincible && !this.player.isBombing) {
-          bullet.setActive(false).setVisible(false);
-          this.player.takeDamage();
-          if (!this.player.isAlive && !this.gameOverTriggered) {
-            this.gameOverTriggered = true;
-            this.time.delayedCall(1200, () =>
-              this.scene.start('GameOverScene', { score: this.player.score })
-            );
-          }
+    this.physics.add.overlap(this.player.sprite, this.enemyBullets, (_playerSprite, bulletObj) => {
+      const bullet = bulletObj as EnemyBullet;
+      if (bullet.active && !this.player.isInvincible && !this.player.isBombing) {
+        bullet.setActive(false).setVisible(false);
+        this.player.takeDamage();
+        if (!this.player.isAlive && !this.gameOverTriggered) {
+          this.gameOverTriggered = true;
+          this.time.delayedCall(1200, () =>
+            this.scene.start('GameOverScene', { score: this.player.score }),
+          );
         }
       }
-    );
+    });
   }
 
   private createUI(): void {
     const d = DEPTH.UI;
-    this.scoreText = this.add.text(8, 8, 'SCORE: 0', {
-      fontSize: '14px', color: '#ffffff', fontFamily: 'monospace',
-    }).setDepth(d);
+    this.scoreText = this.add
+      .text(8, 8, 'SCORE: 0', {
+        fontSize: '14px',
+        color: '#ffffff',
+        fontFamily: 'monospace',
+      })
+      .setDepth(d);
 
-    this.chainText = this.add.text(8, 26, '', {
-      fontSize: '13px', color: '#ffff00', fontFamily: 'monospace',
-    }).setDepth(d);
+    this.chainText = this.add
+      .text(8, 26, '', {
+        fontSize: '13px',
+        color: '#ffff00',
+        fontFamily: 'monospace',
+      })
+      .setDepth(d);
 
-    this.livesText = this.add.text(GAME_WIDTH - 8, 8, '♥♥♥', {
-      fontSize: '14px', color: '#ff4444', fontFamily: 'monospace',
-    }).setOrigin(1, 0).setDepth(d);
+    this.livesText = this.add
+      .text(GAME_WIDTH - 8, 8, '♥♥♥', {
+        fontSize: '14px',
+        color: '#ff4444',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(1, 0)
+      .setDepth(d);
 
-    this.bombsText = this.add.text(GAME_WIDTH - 8, 26, '✦✦✦', {
-      fontSize: '14px', color: '#44aaff', fontFamily: 'monospace',
-    }).setOrigin(1, 0).setDepth(d);
+    this.bombsText = this.add
+      .text(GAME_WIDTH - 8, 26, '✦✦✦', {
+        fontSize: '14px',
+        color: '#44aaff',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(1, 0)
+      .setDepth(d);
 
-    this.stageText = this.add.text(GAME_WIDTH / 2, 8,
-      `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`, {
-      fontSize: '12px', color: '#aaaaaa', fontFamily: 'monospace',
-    }).setOrigin(0.5, 0).setDepth(d);
+    this.stageText = this.add
+      .text(GAME_WIDTH / 2, 8, `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`, {
+        fontSize: '12px',
+        color: '#aaaaaa',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(d);
   }
 
   update(time: number, delta: number): void {
@@ -142,10 +160,7 @@ export class GameScene extends Phaser.Scene {
 
   private spawnWaves(): void {
     const waves = STAGE_WAVES[this.initStage - 1];
-    while (
-      this.waveIndex < waves.length &&
-      this.elapsedTime >= waves[this.waveIndex].time
-    ) {
+    while (this.waveIndex < waves.length && this.elapsedTime >= waves[this.waveIndex].time) {
       const w = waves[this.waveIndex];
       const config = createEnemyConfig(w.type, w.x, -50, w.movePattern, w.bulletPattern);
       this.enemies.push(new Enemy(this, config, this.enemyBullets, this.player.sprite));
@@ -164,9 +179,9 @@ export class GameScene extends Phaser.Scene {
       if (!enemy.isAlive) continue;
       for (const shot of activeShots) {
         if (!shot.active) continue;
-        if (Phaser.Geom.Intersects.RectangleToRectangle(
-          shot.getBounds(), enemy.sprite.getBounds()
-        )) {
+        if (
+          Phaser.Geom.Intersects.RectangleToRectangle(shot.getBounds(), enemy.sprite.getBounds())
+        ) {
           const piercing = shot.getData('piercing') === true;
           if (piercing) {
             const hitSet = shot.getData('hitSet') as Set<object>;
@@ -183,7 +198,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    this.enemies = this.enemies.filter(e => e.isAlive);
+    this.enemies = this.enemies.filter((e) => e.isAlive);
   }
 
   private checkBossSpawn(): void {
@@ -202,9 +217,9 @@ export class GameScene extends Phaser.Scene {
     const activeShots = this.player.shots.getChildren() as Phaser.Physics.Arcade.Sprite[];
     for (const shot of activeShots) {
       if (!shot.active) continue;
-      if (Phaser.Geom.Intersects.RectangleToRectangle(
-        shot.getBounds(), this.boss.sprite.getBounds()
-      )) {
+      if (
+        Phaser.Geom.Intersects.RectangleToRectangle(shot.getBounds(), this.boss.sprite.getBounds())
+      ) {
         const piercing = shot.getData('piercing') === true;
         if (piercing) {
           const hitSet = shot.getData('hitSet') as Set<object>;
@@ -224,25 +239,30 @@ export class GameScene extends Phaser.Scene {
 
   private triggerStageClear(): void {
     this.scene.start('StageClearScene', {
-      stage:    this.initStage,
-      score:    this.player.score,
-      lives:    this.player.lives,
-      bombs:    this.player.bombs,
+      stage: this.initStage,
+      score: this.player.score,
+      lives: this.player.lives,
+      bombs: this.player.bombs,
       maxChain: this.player.maxChain,
     });
   }
 
   private clearBombedBullets(): void {
     if (!this.player.isBombing) return;
-    (this.enemyBullets.getChildren() as EnemyBullet[]).forEach(b => {
+    (this.enemyBullets.getChildren() as EnemyBullet[]).forEach((b) => {
       if (b.active) b.setActive(false).setVisible(false);
     });
   }
 
   private showKillEffect(x: number, y: number, score: number): void {
-    const text = this.add.text(x, y - 10, `+${score}`, {
-      fontSize: '12px', color: '#ffff44', fontFamily: 'monospace',
-    }).setDepth(DEPTH.UI - 1).setOrigin(0.5);
+    const text = this.add
+      .text(x, y - 10, `+${score}`, {
+        fontSize: '12px',
+        color: '#ffff44',
+        fontFamily: 'monospace',
+      })
+      .setDepth(DEPTH.UI - 1)
+      .setOrigin(0.5);
 
     this.tweens.add({
       targets: text,
@@ -264,12 +284,12 @@ export class GameScene extends Phaser.Scene {
       this.chainText.setVisible(false);
     }
 
-    const livesStr = '♥'.repeat(Math.max(0, this.player.lives)) +
-                     '♡'.repeat(Math.max(0, 3 - this.player.lives));
+    const livesStr =
+      '♥'.repeat(Math.max(0, this.player.lives)) + '♡'.repeat(Math.max(0, 3 - this.player.lives));
     this.livesText.setText(livesStr);
 
-    const bombStr = '✦'.repeat(Math.max(0, this.player.bombs)) +
-                    '✧'.repeat(Math.max(0, 3 - this.player.bombs));
+    const bombStr =
+      '✦'.repeat(Math.max(0, this.player.bombs)) + '✧'.repeat(Math.max(0, 3 - this.player.bombs));
     this.bombsText.setText(bombStr);
   }
 }

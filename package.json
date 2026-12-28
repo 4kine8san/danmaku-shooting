@@ -7,15 +7,24 @@
     "build": "webpack --config webpack.config.js",
     "start": "npm run build && node launch.js",
     "dev": "concurrently \"webpack --watch\" \"wait-on dist/renderer/bundle.js dist/renderer/index.html && node launch.js\"",
-    "build:renderer": "webpack --config webpack.config.js"
+    "build:renderer": "webpack --config webpack.config.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.electron.json"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/node": "^20.0.0",
     "concurrently": "^8.2.0",
     "copy-webpack-plugin": "^14.0.0",
     "electron": "^27.3.11",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "ts-loader": "^9.5.0",
     "typescript": "^5.3.0",
+    "typescript-eslint": "^8.77.0",
     "wait-on": "^7.2.0",
     "webpack": "^5.88.0",
     "webpack-cli": "^5.1.0"

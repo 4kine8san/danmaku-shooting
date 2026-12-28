@@ -48,10 +48,15 @@ export class Boss {
     this.sprite.setActive(false).setVisible(false);
 
     this.hpBarBg = scene.add.graphics().setDepth(100);
-    this.hpBar   = scene.add.graphics().setDepth(101);
-    this.nameText = scene.add.text(GAME_WIDTH / 2, 10, '', {
-      fontSize: '14px', color: '#ff4444', fontFamily: 'monospace',
-    }).setOrigin(0.5, 0).setDepth(101);
+    this.hpBar = scene.add.graphics().setDepth(101);
+    this.nameText = scene.add
+      .text(GAME_WIDTH / 2, 10, '', {
+        fontSize: '14px',
+        color: '#ff4444',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(101);
 
     this.hpBarBg.setVisible(false);
     this.hpBar.setVisible(false);
@@ -85,20 +90,26 @@ export class Boss {
   }
 
   private showWarning(): void {
-    this.warningText = this.scene.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'WARNING!!', {
-      fontSize: '40px',
-      color: '#ff0000',
-      fontFamily: 'monospace',
-      stroke: '#880000',
-      strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(200);
+    this.warningText = this.scene.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'WARNING!!', {
+        fontSize: '40px',
+        color: '#ff0000',
+        fontFamily: 'monospace',
+        stroke: '#880000',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(200);
 
     this.scene.tweens.add({
       targets: this.warningText,
       alpha: 0,
       duration: 2000,
       ease: 'Linear',
-      onComplete: () => { this.warningText?.destroy(); this.warningText = null; },
+      onComplete: () => {
+        this.warningText?.destroy();
+        this.warningText = null;
+      },
     });
   }
 
@@ -115,7 +126,10 @@ export class Boss {
     const phases = this.stageConfig.bossPhases;
     let newPhase = 0;
     for (let i = 0; i < phases.length; i++) {
-      if (hpRatio > phases[i].hpThreshold) { newPhase = i; break; }
+      if (hpRatio > phases[i].hpThreshold) {
+        newPhase = i;
+        break;
+      }
     }
     if (newPhase !== this.phase) {
       this.phase = newPhase;
@@ -150,26 +164,38 @@ export class Boss {
     const spd = this.phase >= 2 ? 200 : 160;
 
     BulletPattern.fire(
-      this.scene, this.bulletPool, pattern,
-      this.sprite.x, this.sprite.y + 40,
-      this.playerRef.x, this.playerRef.y,
-      { speed: spd, count: 12 + this.phase * 4, offset: this.spiralAngle }
+      this.scene,
+      this.bulletPool,
+      pattern,
+      this.sprite.x,
+      this.sprite.y + 40,
+      this.playerRef.x,
+      this.playerRef.y,
+      { speed: spd, count: 12 + this.phase * 4, offset: this.spiralAngle },
     );
 
     if (this.phase >= 2) {
       this.scene.time.delayedCall(150, () => {
         if (!this.isAlive) return;
         BulletPattern.fire(
-          this.scene, this.bulletPool, 'aimed',
-          this.sprite.x - 40, this.sprite.y + 20,
-          this.playerRef.x, this.playerRef.y,
-          { speed: spd * 1.2 }
+          this.scene,
+          this.bulletPool,
+          'aimed',
+          this.sprite.x - 40,
+          this.sprite.y + 20,
+          this.playerRef.x,
+          this.playerRef.y,
+          { speed: spd * 1.2 },
         );
         BulletPattern.fire(
-          this.scene, this.bulletPool, 'aimed',
-          this.sprite.x + 40, this.sprite.y + 20,
-          this.playerRef.x, this.playerRef.y,
-          { speed: spd * 1.2 }
+          this.scene,
+          this.bulletPool,
+          'aimed',
+          this.sprite.x + 40,
+          this.sprite.y + 20,
+          this.playerRef.x,
+          this.playerRef.y,
+          { speed: spd * 1.2 },
         );
       });
     }
@@ -177,7 +203,9 @@ export class Boss {
 
   private drawHpBar(): void {
     const barW = GAME_WIDTH - 40;
-    const barX = 20, barY = 24, barH = 10;
+    const barX = 20,
+      barY = 24,
+      barH = 10;
     this.hpBarBg.clear();
     this.hpBarBg.fillStyle(0x330000, 1);
     this.hpBarBg.fillRect(barX, barY, barW, barH);
@@ -195,7 +223,10 @@ export class Boss {
     this.hp -= damage;
     this.scene.tweens.killTweensOf(this.sprite);
     this.scene.tweens.add({ targets: this.sprite, alpha: 0.4, duration: 50, yoyo: true });
-    if (this.hp <= 0) { this.die(); return true; }
+    if (this.hp <= 0) {
+      this.die();
+      return true;
+    }
     return false;
   }
 
@@ -222,7 +253,9 @@ export class Boss {
         });
       });
     }
-    this.scene.time.delayedCall(1200, () => { this.sprite.setVisible(false); });
+    this.scene.time.delayedCall(1200, () => {
+      this.sprite.setVisible(false);
+    });
   }
 
   destroy(): void {

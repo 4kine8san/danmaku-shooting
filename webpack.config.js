@@ -23,9 +23,7 @@ module.exports = {
   },
   plugins: [
     new CopyPlugin({
-      patterns: [
-        { from: 'assets', to: 'assets' },
-      ],
+      patterns: [{ from: 'assets', to: 'assets' }],
     }),
   ],
   devtool: 'source-map',

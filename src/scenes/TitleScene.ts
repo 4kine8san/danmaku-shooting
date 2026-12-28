@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../constants';
+import { GAME_WIDTH, GAME_HEIGHT } from '../constants';
 
 export class TitleScene extends Phaser.Scene {
   private stars: Phaser.GameObjects.Group | null = null;
@@ -37,25 +37,33 @@ export class TitleScene extends Phaser.Scene {
     bg.setDepth(-1);
 
     // Title
-    this.add.text(GAME_WIDTH / 2, 160, '弾幕シューティング', {
-      fontSize: '28px',
-      color: '#00ffff',
-      stroke: '#004488',
-      strokeThickness: 4,
-      fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, 160, '弾幕シューティング', {
+        fontSize: '28px',
+        color: '#00ffff',
+        stroke: '#004488',
+        strokeThickness: 4,
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
 
-    this.add.text(GAME_WIDTH / 2, 200, 'DANMAKU SHOOTING', {
-      fontSize: '18px',
-      color: '#ff8800',
-      fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, 200, 'DANMAKU SHOOTING', {
+        fontSize: '18px',
+        color: '#ff8800',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
 
     // Controls info
     const controlsY = 340;
-    this.add.text(GAME_WIDTH / 2, controlsY, '操作方法', {
-      fontSize: '16px', color: '#ffff00', fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.add
+      .text(GAME_WIDTH / 2, controlsY, '操作方法', {
+        fontSize: '16px',
+        color: '#ffff00',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
 
     const controls = [
       '矢印キー / WASD : 移動',
@@ -64,16 +72,22 @@ export class TitleScene extends Phaser.Scene {
       'X : ボム',
     ];
     controls.forEach((text, i) => {
-      this.add.text(GAME_WIDTH / 2, controlsY + 28 + i * 22, text, {
-        fontSize: '13px', color: '#aaaaaa', fontFamily: 'monospace',
-      }).setOrigin(0.5);
+      this.add
+        .text(GAME_WIDTH / 2, controlsY + 28 + i * 22, text, {
+          fontSize: '13px',
+          color: '#aaaaaa',
+          fontFamily: 'monospace',
+        })
+        .setOrigin(0.5);
     });
 
-    this.blinkText = this.add.text(GAME_WIDTH / 2, 290, 'PRESS Z TO START', {
-      fontSize: '18px',
-      color: '#ffffff',
-      fontFamily: 'monospace',
-    }).setOrigin(0.5);
+    this.blinkText = this.add
+      .text(GAME_WIDTH / 2, 290, 'PRESS Z TO START', {
+        fontSize: '18px',
+        color: '#ffffff',
+        fontFamily: 'monospace',
+      })
+      .setOrigin(0.5);
   }
 
   private setupInput(): void {

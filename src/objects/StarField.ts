@@ -16,7 +16,7 @@ export class StarField {
       const sprite = scene.add.image(
         Phaser.Math.Between(0, GAME_WIDTH),
         Phaser.Math.Between(0, GAME_HEIGHT),
-        'star'
+        'star',
       );
       const speed = Phaser.Math.FloatBetween(0.5, 3);
       sprite.setAlpha(Phaser.Math.FloatBetween(0.2, 1));
@@ -38,7 +38,7 @@ export class StarField {
   }
 
   destroy(): void {
-    this.stars.forEach(s => s.sprite.destroy());
+    this.stars.forEach((s) => s.sprite.destroy());
     this.stars = [];
   }
 }
