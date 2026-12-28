@@ -66,16 +66,16 @@ export class Player {
     const kb = scene.input.keyboard!;
     this.cursors = kb.createCursorKeys();
     this.wasd = {
-      up: kb.addKey(resolveKeyCode(keyConfig.moveUp)),
-      down: kb.addKey(resolveKeyCode(keyConfig.moveDown)),
-      left: kb.addKey(resolveKeyCode(keyConfig.moveLeft)),
-      right: kb.addKey(resolveKeyCode(keyConfig.moveRight)),
+      up: kb.addKey(resolveKeyCode(keyConfig, 'moveUp')),
+      down: kb.addKey(resolveKeyCode(keyConfig, 'moveDown')),
+      left: kb.addKey(resolveKeyCode(keyConfig, 'moveLeft')),
+      right: kb.addKey(resolveKeyCode(keyConfig, 'moveRight')),
     };
-    this.shiftKey = kb.addKey(resolveKeyCode(keyConfig.slow));
-    this.aKey = kb.addKey(resolveKeyCode(keyConfig.shotA));
-    this.bKey = kb.addKey(resolveKeyCode(keyConfig.bomb));
-    this.cKey = kb.addKey(resolveKeyCode(keyConfig.rapidFire));
-    this.dKey = kb.addKey(resolveKeyCode(keyConfig.spreadShot));
+    this.shiftKey = kb.addKey(resolveKeyCode(keyConfig, 'slow'));
+    this.aKey = kb.addKey(resolveKeyCode(keyConfig, 'shotA'));
+    this.bKey = kb.addKey(resolveKeyCode(keyConfig, 'bomb'));
+    this.cKey = kb.addKey(resolveKeyCode(keyConfig, 'rapidFire'));
+    this.dKey = kb.addKey(resolveKeyCode(keyConfig, 'spreadShot'));
 
     // ヒットボックス表示（中心1ドット）
     this.hitboxGraphic = scene.add.rectangle(this.sprite.x, this.sprite.y, 1, 1, 0xffffff, 1);
