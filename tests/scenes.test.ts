@@ -132,10 +132,9 @@ describe('StageClearScene', () => {
     expect(texts(clear(5))).toContain('全面クリア！');
   });
 
-  // 案内を変えるか、行き先を変えるかは未定。どちらで直しても通る
-  it.fails('DS-B7: 「TO TITLE」と案内したら、タイトルへ戻る', () => {
-    const promisesTitle = texts(clear(5)).some((t) => t.includes('TO TITLE'));
-    headless.press('Z');
+  it.each(['Z', 'SPACE'])('全面クリアの後は、案内のとおり %s でタイトルへ戻る', (key) => {
+    expect(texts(clear(5))).toContain('PRESS Z TO TITLE');
+    headless.press(key);
     headless.advance(32);
     expect(headless.activeScenes().includes('TitleScene')).toBe(promisesTitle);
   });
