@@ -186,7 +186,7 @@ describe('BulletPattern', () => {
     expect(firedBullets()).toHaveLength(1);
   });
 
-  it.fails('DS-B6: 上限の 500 発に達しても、当たり判定の対象外の弾を出さない', () => {
+  it('上限の 500 発に達しても、当たり判定の対象外の弾を出さない', () => {
     fire('ring', { count: 501 });
     const shown = scene.children.list.filter((o) => o instanceof EnemyBullet && o.visible);
     expect(shown.filter((b) => !bullets.contains(b))).toEqual([]);
