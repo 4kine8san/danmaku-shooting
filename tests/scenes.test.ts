@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GAME_WIDTH, HUD_LAYOUT } from '../src/constants';
 import { STAGE_WAVES } from '../src/data/waves';
 import { Boss } from '../src/objects/Boss';
+import { EnemyBullet } from '../src/objects/Bullet';
 import { BulletPattern } from '../src/objects/BulletPattern';
 import { Enemy } from '../src/objects/Enemy';
 import { Player } from '../src/objects/Player';
@@ -95,7 +97,7 @@ describe('GameScene', () => {
     expect(headless.activeScenes()).toEqual(['StageClearScene']);
   });
 
-  it.fails('DS-B4: ボスを倒した後は被弾しない', () => {
+  it('ボスを倒した後は被弾しない', () => {
     const game = startBossBattle({ lives: 1 });
     addShot(game, game.boss.sprite, game.boss.maxHp);
     headless.advance(32);
@@ -104,11 +106,48 @@ describe('GameScene', () => {
     expect(game.player.lives).toBe(1);
   });
 
-  it.fails('DS-B5: 同じフレームで当たった弾は、すべてダメージになる', () => {
+  it('同じフレームで当たった弾は、すべてダメージになる', () => {
     const game = startBossBattle();
     for (let i = 0; i < 3; i++) addShot(game, game.boss.sprite, 10);
     headless.advance(16);
     expect(game.boss.hp).toBe(game.boss.maxHp - 30);
+  });
+
+  it('敵を倒した後の弾は、使わずに残す', () => {
+    const game = startGame();
+    headless.advance(1100);
+    const shots = [30, 30].map((damage) => addShot(game, game.enemies[0].sprite, damage));
+    headless.advance(16);
+    expect(shots.map((s) => s.active)).toEqual([false, true]);
+  });
+
+  it('ボスを倒すと、残っていた敵弾が消える', () => {
+    const game = startBossBattle();
+    BulletPattern.fire(game, game.enemyBullets, 'ring', 240, 200, 240, 560, { speed: 1 });
+    addShot(game, game.boss.sprite, game.boss.maxHp);
+    headless.advance(16);
+    expect((game.enemyBullets.getChildren() as EnemyBullet[]).some((b) => b.active)).toBe(false);
+  });
+
+  it('ボス戦の画面上部の表示は、互いに重ならない', () => {
+    const game = startBossBattle();
+    for (let i = 0; i < 5; i++) game.player.addKill(100); // 連鎖数を表示させる
+    headless.advance(16);
+    const boxes = game.children.list
+      .filter((o) => o instanceof Phaser.GameObjects.Text)
+      .filter((t) => t.visible && t.y < 100)
+      .map((t) => {
+        // jsdom は文字の幅を測れないため、等幅フォントとして見積もる(全角は半角 2 文字分)
+        const fontSize = parseInt(String(t.style.fontSize));
+        const width = [...t.text].reduce((w, c) => w + (c < '\u0080' ? 0.6 : 1.2) * fontSize, 0);
+        return new Phaser.Geom.Rectangle(t.x - width * t.originX, t.y, width, fontSize * 1.2);
+      });
+    expect(boxes).toHaveLength(6);
+    boxes.push(new Phaser.Geom.Rectangle(20, HUD_LAYOUT.BOSS_HP_BAR_Y, GAME_WIDTH - 40, 10));
+    const overlapping = boxes.filter((a, i) =>
+      boxes.some((b, j) => i !== j && Phaser.Geom.Intersects.RectangleToRectangle(a, b)),
+    );
+    expect(overlapping).toEqual([]);
   });
 });
 
@@ -136,7 +175,7 @@ describe('StageClearScene', () => {
     expect(texts(clear(5))).toContain('PRESS Z TO TITLE');
     headless.press(key);
     headless.advance(32);
-    expect(headless.activeScenes().includes('TitleScene')).toBe(promisesTitle);
+    expect(headless.activeScenes()).toEqual(['TitleScene']);
   });
 });
 
