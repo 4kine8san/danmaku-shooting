@@ -223,6 +223,7 @@ export class Boss {
     this.hp -= damage;
     this.scene.tweens.killTweensOf(this.sprite);
     this.scene.tweens.add({ targets: this.sprite, alpha: 0.4, duration: 50, yoyo: true });
+    this.sprite.setAlpha(1);
     if (this.hp <= 0) {
       this.die();
       return true;

@@ -133,7 +133,9 @@ export class Enemy {
     if (!this.isAlive) return false;
     this.hp -= damage;
 
-    // Flash effect
+    // Flash effect (連射で点滅が重なると薄いまま残るため、前の点滅を止めて濃さを戻す)
+    this.scene.tweens.killTweensOf(this.sprite);
+    this.sprite.setAlpha(1);
     this.scene.tweens.add({
       targets: this.sprite,
       alpha: 0.3,

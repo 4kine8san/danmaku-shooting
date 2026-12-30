@@ -108,7 +108,7 @@ describe('Boss', () => {
     expect(boss.hit(1)).toBe(false);
   });
 
-  it.fails('DS-B3: 連射した後、点滅が終わると元の濃さに戻る', () => {
+  it('連射した後、点滅が終わると元の濃さに戻る', () => {
     for (let i = 0; i < 5; i++) {
       boss.hit(1);
       headless.advance(32);
@@ -134,6 +134,16 @@ describe('Enemy', () => {
     expect(enemy.hit(hp - 1)).toBe(false);
     expect(enemy.hit(1)).toBe(true);
     expect(enemy.isAlive).toBe(false);
+  });
+
+  it('連射した後、点滅が終わると元の濃さに戻る', () => {
+    const enemy = spawn('large');
+    for (let i = 0; i < 5; i++) {
+      enemy.hit(1);
+      headless.advance(32);
+    }
+    headless.advance(500);
+    expect(enemy.sprite.alpha).toBe(1);
   });
 
   it('画面の下へ出ると、倒さなくても消える', () => {
