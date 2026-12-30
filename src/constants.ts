@@ -46,3 +46,13 @@ export const DEPTH = {
   EXPLOSION: 30,
   UI: 100,
 };
+
+/** 画面上部の表示の位置(y)。3 段に分け、ボス戦で増える表示も重ならないようにする。 */
+export const HUD_LAYOUT = {
+  /** スコア・ステージ名・残機 */
+  TOP_ROW_Y: 8,
+  /** 連鎖数・ボスの名前・ボム */
+  SECOND_ROW_Y: 26,
+  BOSS_HP_BAR_Y: 46,
+  BOSS_HP_BAR_HEIGHT: 10,
+};

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, DEPTH } from '../constants';
+import { GAME_WIDTH, DEPTH, HUD_LAYOUT } from '../constants';
 import { Player } from '../objects/Player';
 import { getKeyConfig } from '../config/KeyConfig';
 import { Enemy, createEnemyConfig } from '../objects/Enemy';
@@ -85,6 +85,7 @@ export class GameScene extends Phaser.Scene {
 
   private setupCollisions(): void {
     this.physics.add.overlap(this.player.sprite, this.enemyBullets, (_playerSprite, bulletObj) => {
+      if (this.stageClearTriggered) return;
       const bullet = bulletObj as EnemyBullet;
       if (bullet.active && !this.player.isInvincible && !this.player.isBombing) {
         bullet.setActive(false).setVisible(false);
@@ -102,7 +103,7 @@ export class GameScene extends Phaser.Scene {
   private createUI(): void {
     const d = DEPTH.UI;
     this.scoreText = this.add
-      .text(8, 8, 'SCORE: 0', {
+      .text(8, HUD_LAYOUT.TOP_ROW_Y, 'SCORE: 0', {
         fontSize: '14px',
         color: '#ffffff',
         fontFamily: 'monospace',
@@ -110,7 +111,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.chainText = this.add
-      .text(8, 26, '', {
+      .text(8, HUD_LAYOUT.SECOND_ROW_Y, '', {
         fontSize: '13px',
         color: '#ffff00',
         fontFamily: 'monospace',
@@ -118,7 +119,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.livesText = this.add
-      .text(GAME_WIDTH - 8, 8, '♥♥♥', {
+      .text(GAME_WIDTH - 8, HUD_LAYOUT.TOP_ROW_Y, '♥♥♥', {
         fontSize: '14px',
         color: '#ff4444',
         fontFamily: 'monospace',
@@ -127,7 +128,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.bombsText = this.add
-      .text(GAME_WIDTH - 8, 26, '✦✦✦', {
+      .text(GAME_WIDTH - 8, HUD_LAYOUT.SECOND_ROW_Y, '✦✦✦', {
         fontSize: '14px',
         color: '#44aaff',
         fontFamily: 'monospace',
@@ -136,11 +137,16 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.stageText = this.add
-      .text(GAME_WIDTH / 2, 8, `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`, {
-        fontSize: '12px',
-        color: '#aaaaaa',
-        fontFamily: 'monospace',
-      })
+      .text(
+        GAME_WIDTH / 2,
+        HUD_LAYOUT.TOP_ROW_Y,
+        `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`,
+        {
+          fontSize: '12px',
+          color: '#aaaaaa',
+          fontFamily: 'monospace',
+        },
+      )
       .setOrigin(0.5, 0)
       .setDepth(d);
   }
@@ -174,7 +180,7 @@ export class GameScene extends Phaser.Scene {
       enemy.update(delta);
     }
 
-    const activeShots = this.player.shots.getChildren() as Phaser.Physics.Arcade.Sprite[];
+    const activeShots = this.copyOfShots();
     for (const enemy of this.enemies) {
       if (!enemy.isAlive) continue;
       for (const shot of activeShots) {
@@ -193,12 +199,18 @@ export class GameScene extends Phaser.Scene {
           if (killed) {
             this.player.addKill(enemy.score);
             this.showKillEffect(enemy.sprite.x, enemy.sprite.y, enemy.score);
+            break; // 倒した敵に、残りの弾を使わない
           }
         }
       }
     }
 
     this.enemies = this.enemies.filter((e) => e.isAlive);
+  }
+
+  /** 当たった弾は destroy で一覧から抜けるため、写しを回さないと次の弾を読み飛ばす。 */
+  private copyOfShots(): Phaser.Physics.Arcade.Sprite[] {
+    return [...this.player.shots.getChildren()] as Phaser.Physics.Arcade.Sprite[];
   }
 
   private checkBossSpawn(): void {
@@ -214,7 +226,7 @@ export class GameScene extends Phaser.Scene {
   private updateBossCollisions(): void {
     if (!this.boss.isAlive || !this.boss.isActive || this.stageClearTriggered) return;
 
-    const activeShots = this.player.shots.getChildren() as Phaser.Physics.Arcade.Sprite[];
+    const activeShots = this.copyOfShots();
     for (const shot of activeShots) {
       if (!shot.active) continue;
       if (
@@ -230,8 +242,10 @@ export class GameScene extends Phaser.Scene {
         if (!piercing) shot.destroy();
         if (killed) {
           this.stageClearTriggered = true;
+          this.clearEnemyBullets();
           this.player.addKill(this.boss.score);
           this.time.delayedCall(2500, () => this.triggerStageClear());
+          break;
         }
       }
     }
@@ -248,7 +262,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private clearBombedBullets(): void {
-    if (!this.player.isBombing) return;
+    if (this.player.isBombing) this.clearEnemyBullets();
+  }
+
+  private clearEnemyBullets(): void {
     (this.enemyBullets.getChildren() as EnemyBullet[]).forEach((b) => {
       if (b.active) b.setActive(false).setVisible(false);
     });

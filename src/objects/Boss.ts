@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, COLORS, DEPTH } from '../constants';
+import { GAME_WIDTH, GAME_HEIGHT, COLORS, DEPTH, HUD_LAYOUT } from '../constants';
 import { BulletPattern } from './BulletPattern';
 import { StageConfig } from '../data/stages';
 
@@ -50,7 +50,7 @@ export class Boss {
     this.hpBarBg = scene.add.graphics().setDepth(100);
     this.hpBar = scene.add.graphics().setDepth(101);
     this.nameText = scene.add
-      .text(GAME_WIDTH / 2, 10, '', {
+      .text(GAME_WIDTH / 2, HUD_LAYOUT.SECOND_ROW_Y, '', {
         fontSize: '14px',
         color: '#ff4444',
         fontFamily: 'monospace',
@@ -204,8 +204,8 @@ export class Boss {
   private drawHpBar(): void {
     const barW = GAME_WIDTH - 40;
     const barX = 20,
-      barY = 24,
-      barH = 10;
+      barY = HUD_LAYOUT.BOSS_HP_BAR_Y,
+      barH = HUD_LAYOUT.BOSS_HP_BAR_HEIGHT;
     this.hpBarBg.clear();
     this.hpBarBg.fillStyle(0x330000, 1);
     this.hpBarBg.fillRect(barX, barY, barW, barH);
@@ -221,7 +221,9 @@ export class Boss {
   hit(damage: number): boolean {
     if (!this.isAlive || !this.isActive) return false;
     this.hp -= damage;
+    // 点滅の途中で止めると薄いまま残り、次の点滅がその薄さへ戻るため、先に濃さを戻す
     this.scene.tweens.killTweensOf(this.sprite);
+    this.sprite.setAlpha(1);
     this.scene.tweens.add({ targets: this.sprite, alpha: 0.4, duration: 50, yoyo: true });
     if (this.hp <= 0) {
       this.die();

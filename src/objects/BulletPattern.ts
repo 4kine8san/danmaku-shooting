@@ -70,6 +70,8 @@ export class BulletPattern {
   ): void {
     let bullet = pool.getFirstDead(false) as EnemyBullet | null;
     if (!bullet) {
+      // 上限に達したグループには追加できず、当たり判定の無い弾が画面に残ってしまう
+      if (pool.isFull()) return;
       bullet = new EnemyBullet(scene, x, y);
       pool.add(bullet);
     }

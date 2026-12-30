@@ -108,7 +108,7 @@ describe('Boss', () => {
     expect(boss.hit(1)).toBe(false);
   });
 
-  it.fails('DS-B3: 連射した後、点滅が終わると元の濃さに戻る', () => {
+  it('連射した後、点滅が終わると元の濃さに戻る', () => {
     for (let i = 0; i < 5; i++) {
       boss.hit(1);
       headless.advance(32);
@@ -134,6 +134,16 @@ describe('Enemy', () => {
     expect(enemy.hit(hp - 1)).toBe(false);
     expect(enemy.hit(1)).toBe(true);
     expect(enemy.isAlive).toBe(false);
+  });
+
+  it('連射した後、点滅が終わると元の濃さに戻る', () => {
+    const enemy = spawn('large');
+    for (let i = 0; i < 5; i++) {
+      enemy.hit(1);
+      headless.advance(32);
+    }
+    headless.advance(500);
+    expect(enemy.sprite.alpha).toBe(1);
   });
 
   it('画面の下へ出ると、倒さなくても消える', () => {
@@ -186,7 +196,7 @@ describe('BulletPattern', () => {
     expect(firedBullets()).toHaveLength(1);
   });
 
-  it.fails('DS-B6: 上限の 500 発に達しても、当たり判定の対象外の弾を出さない', () => {
+  it('上限の 500 発に達しても、当たり判定の対象外の弾を出さない', () => {
     fire('ring', { count: 501 });
     const shown = scene.children.list.filter((o) => o instanceof EnemyBullet && o.visible);
     expect(shown.filter((b) => !bullets.contains(b))).toEqual([]);

@@ -110,23 +110,9 @@ export class StageClearScene extends Phaser.Scene {
     }
 
     const kb = this.input.keyboard!;
-    if (isAllClear) {
-      kb.once('keydown-Z', () =>
-        this.scene.start('GameOverScene', {
-          score,
-          allCleared: true,
-        }),
-      );
-      kb.once('keydown-SPACE', () =>
-        this.scene.start('GameOverScene', {
-          score,
-          allCleared: true,
-        }),
-      );
-    } else {
-      kb.once('keydown-Z', () => this.startNextStage());
-      kb.once('keydown-SPACE', () => this.startNextStage());
-    }
+    const goNext = () => (isAllClear ? this.scene.start('TitleScene') : this.startNextStage());
+    kb.once('keydown-Z', goNext);
+    kb.once('keydown-SPACE', goNext);
   }
 
   private startNextStage(): void {
