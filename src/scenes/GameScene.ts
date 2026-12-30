@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, DEPTH } from '../constants';
+import { GAME_WIDTH, DEPTH, HUD_LAYOUT } from '../constants';
 import { Player } from '../objects/Player';
 import { getKeyConfig } from '../config/KeyConfig';
 import { Enemy, createEnemyConfig } from '../objects/Enemy';
@@ -102,7 +102,7 @@ export class GameScene extends Phaser.Scene {
   private createUI(): void {
     const d = DEPTH.UI;
     this.scoreText = this.add
-      .text(8, 8, 'SCORE: 0', {
+      .text(8, HUD_LAYOUT.TOP_ROW_Y, 'SCORE: 0', {
         fontSize: '14px',
         color: '#ffffff',
         fontFamily: 'monospace',
@@ -110,7 +110,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.chainText = this.add
-      .text(8, 26, '', {
+      .text(8, HUD_LAYOUT.SECOND_ROW_Y, '', {
         fontSize: '13px',
         color: '#ffff00',
         fontFamily: 'monospace',
@@ -118,7 +118,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.livesText = this.add
-      .text(GAME_WIDTH - 8, 8, '♥♥♥', {
+      .text(GAME_WIDTH - 8, HUD_LAYOUT.TOP_ROW_Y, '♥♥♥', {
         fontSize: '14px',
         color: '#ff4444',
         fontFamily: 'monospace',
@@ -127,7 +127,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.bombsText = this.add
-      .text(GAME_WIDTH - 8, 26, '✦✦✦', {
+      .text(GAME_WIDTH - 8, HUD_LAYOUT.SECOND_ROW_Y, '✦✦✦', {
         fontSize: '14px',
         color: '#44aaff',
         fontFamily: 'monospace',
@@ -136,11 +136,16 @@ export class GameScene extends Phaser.Scene {
       .setDepth(d);
 
     this.stageText = this.add
-      .text(GAME_WIDTH / 2, 8, `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`, {
-        fontSize: '12px',
-        color: '#aaaaaa',
-        fontFamily: 'monospace',
-      })
+      .text(
+        GAME_WIDTH / 2,
+        HUD_LAYOUT.TOP_ROW_Y,
+        `STAGE ${this.initStage}  ${this.stageConfig.nameJP}`,
+        {
+          fontSize: '12px',
+          color: '#aaaaaa',
+          fontFamily: 'monospace',
+        },
+      )
       .setOrigin(0.5, 0)
       .setDepth(d);
   }
