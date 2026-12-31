@@ -71,6 +71,18 @@ describe('Player', () => {
     player.takeDamage();
     expect(player).toMatchObject({ lives: 0, isAlive: false });
   });
+
+  it('倒れたら、自機・当たり判定の点・チャージの輪をすべて隠す', () => {
+    const graphics = () =>
+      (['sprite', 'hitboxGraphic', 'chargeGraphic'] as const).map(
+        (key) => (player as unknown as Record<string, { visible: boolean }>)[key].visible,
+      );
+    player.update(0, 16);
+    expect(graphics()).toContain(true);
+    player.lives = 1;
+    player.takeDamage();
+    expect(graphics()).toEqual([false, false, false]);
+  });
 });
 
 describe('Boss', () => {
