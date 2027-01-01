@@ -153,7 +153,7 @@ export class GameScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.elapsedTime += delta;
-    this.starField.update();
+    this.starField.update(delta);
     this.player.update(time, delta);
     this.spawnWaves();
     this.updateEnemies(delta);

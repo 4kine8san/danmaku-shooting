@@ -3,7 +3,7 @@ import { GAME_WIDTH, GAME_HEIGHT, DEPTH } from '../constants';
 
 interface Star {
   sprite: Phaser.GameObjects.Image;
-  speed: number;
+  speedPxPerSec: number;
 }
 
 export class StarField {
@@ -18,18 +18,18 @@ export class StarField {
         Phaser.Math.Between(0, GAME_HEIGHT),
         'star',
       );
-      const speed = Phaser.Math.FloatBetween(0.5, 3);
+      const speedPxPerSec = Phaser.Math.FloatBetween(30, 180);
       sprite.setAlpha(Phaser.Math.FloatBetween(0.2, 1));
-      sprite.setScale(speed > 2 ? 1.5 : 1);
+      sprite.setScale(speedPxPerSec > 120 ? 1.5 : 1);
       sprite.setTint(tint);
       sprite.setDepth(DEPTH.STARS);
-      this.stars.push({ sprite, speed });
+      this.stars.push({ sprite, speedPxPerSec });
     }
   }
 
-  update(): void {
+  update(delta: number): void {
     for (const star of this.stars) {
-      star.sprite.y += star.speed;
+      star.sprite.y += (star.speedPxPerSec * delta) / 1000;
       if (star.sprite.y > GAME_HEIGHT + 4) {
         star.sprite.y = -4;
         star.sprite.x = Phaser.Math.Between(0, GAME_WIDTH);
