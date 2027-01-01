@@ -7,6 +7,7 @@ import { EnemyBullet } from '../src/objects/Bullet';
 import { BulletPattern, PatternName } from '../src/objects/BulletPattern';
 import { Enemy, createEnemyConfig } from '../src/objects/Enemy';
 import { Player } from '../src/objects/Player';
+import { StarField } from '../src/objects/StarField';
 import { HeadlessGame, bootGame } from './headlessGame';
 
 class EmptyScene extends Phaser.Scene {
@@ -82,6 +83,23 @@ describe('Player', () => {
     player.lives = 1;
     player.takeDamage();
     expect(graphics()).toEqual([false, false, false]);
+  });
+});
+
+describe('StarField', () => {
+  it('画面の更新の頻度が違っても、同じ時間に同じ距離を流れる', () => {
+    const star = scene.add.image(0, 0, 'star');
+    vi.spyOn(scene.add, 'image').mockReturnValue(star);
+    const field = new StarField(scene, 1);
+    const distance = (frames: number) => {
+      star.y = 0;
+      for (let i = 0; i < frames; i++) field.update(1000 / frames);
+      return star.y;
+    };
+    const at60Hz = distance(60);
+    expect(at60Hz).toBeGreaterThanOrEqual(30);
+    expect(at60Hz).toBeLessThanOrEqual(180);
+    expect(distance(144)).toBeCloseTo(at60Hz);
   });
 });
 
