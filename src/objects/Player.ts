@@ -283,9 +283,7 @@ export class Player {
     this.chainTimer = 0;
 
     if (this.lives <= 0) {
-      this.isAlive = false;
-      this.sprite.setVisible(false);
-      this.hitboxGraphic?.setVisible(false);
+      this.die();
       return;
     }
 
@@ -295,6 +293,13 @@ export class Player {
 
     this.scene.cameras.main.shake(300, 0.015);
     this.scene.cameras.main.flash(200, 255, 100, 100);
+  }
+
+  private die(): void {
+    this.isAlive = false;
+    this.sprite.setVisible(false);
+    this.hitboxGraphic?.setVisible(false);
+    this.chargeGraphic?.setVisible(false);
   }
 
   private updateInvincibility(delta: number): void {
